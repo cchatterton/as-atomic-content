@@ -9,6 +9,8 @@
   const button = document.getElementById('asac-card-usage-button');
   const status = document.getElementById('asac-card-usage-status');
   const results = document.getElementById('asac-card-usage-results');
+  const lastScan = document.getElementById('asac-card-usage-last-scan');
+  const saved = document.getElementById('asac-card-usage-saved');
 
   function addResult(item) {
     const counts = new Map();
@@ -29,11 +31,22 @@
     results.appendChild(row);
   }
 
-  async function scanPage(page) {
+  try {
+    const savedItems = JSON.parse(saved.textContent);
+    savedItems.forEach(addResult);
+    if (savedItems.length) {
+      status.textContent = 'Showing ' + savedItems.length + ' saved content ' + (savedItems.length === 1 ? 'item.' : 'items.');
+    }
+  } catch (error) {
+    status.textContent = 'Saved scan results could not be loaded.';
+  }
+
+  async function scanPage(page, scanId) {
     const body = new URLSearchParams({
       action: 'asac_card_usage_scan',
       card_id: root.dataset.cardId,
       nonce: root.dataset.nonce,
+      scan_id: scanId,
       page: String(page)
     });
     const response = await fetch(root.dataset.ajaxUrl, {
@@ -54,17 +67,22 @@
 
   button.addEventListener('click', async function () {
     button.disabled = true;
+    const previous = results.cloneNode(true);
     results.replaceChildren();
     status.textContent = 'Scanning saved content…';
     let found = 0;
+    const scanId = window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : String(Date.now()) + String(Math.random()).replace('.', '');
 
     try {
       for (let page = 1; ; page += 1) {
-        const data = await scanPage(page);
+        const data = await scanPage(page, scanId);
         data.items.forEach(addResult);
         found += data.items.length;
         status.textContent = 'Scanned ' + Math.min(page * 100, data.total) + ' of ' + data.total + ' items…';
         if (page >= data.pages) {
+          lastScan.textContent = data.last_scanned;
           break;
         }
       }
@@ -72,7 +90,8 @@
         ? 'Found ' + found + (found === 1 ? ' content item.' : ' content items.')
         : 'No AlphaBlock or AlphaCard references found in content you can edit.';
     } catch (error) {
-      status.textContent = (error && error.message ? error.message : 'The scan could not continue.') + ' Try again.';
+      results.replaceChildren(...Array.from(previous.childNodes));
+      status.textContent = (error && error.message ? error.message : 'The scan could not continue.') + ' Previous saved results are shown. Try again.';
     } finally {
       button.disabled = false;
     }

@@ -1,6 +1,6 @@
 # AS Atomic Content
 
-AlphaSys WordPress plugin, version 0.3.5. Requires WordPress 6.3 or later and Advanced Custom Fields 6.1 or later for Cards, Rows, and legacy Pattern migration.
+AlphaSys WordPress plugin, version 0.3.6. Requires WordPress 6.3 or later and Advanced Custom Fields 6.1 or later for Cards, Rows, and legacy Pattern migration.
 
 The plugin registers `card` and `row` through ACF Local JSON. It keeps the supplied ACF keys and the Card Markup field group, including the `card_markup` field key. Legacy `pattern` posts are copied to native WordPress `wp_block` patterns with `wp_pattern_sync_status` set to `unsynced`. The original posts are retained for recovery.
 
@@ -8,7 +8,7 @@ The WordPress admin menu contains one **Atoms** parent with **Cards**, **Rows**,
 
 To add or edit a Help topic, add or change a file named `NN-topic-slug.html` in `guides/`, where `NN` controls its order and the file contains one `<h1>` for its menu title. Use `<h2 id="section-name">` or `<h3 id="section-name">` for clickable section navigation. Guide HTML is sanitized with `wp_kses_post` before rendering, and the AJAX endpoint is restricted to signed-in users who can edit posts.
 
-The single Card editor includes a **Where this Card is used** meta box. **Scan usages** searches saved block content in bounded batches and links to editable posts, Rows, and native Patterns containing matching AlphaBlock or AlphaCard references. It follows nested blocks, AlphaBlock's JSON configuration and Card/List mode, and AlphaCard's current and legacy selectors. Shared Rows and synced Patterns are listed at their source; the scan does not trace every downstream placement or PHP calls to `Magic_Card::get_card()`. Results are only returned for content the current user can edit. The scan is on demand and stores no usage index.
+The single Card editor includes a **Where this Card is used** meta box. **Scan usages** searches saved block content in bounded batches and links to editable posts, Rows, and native Patterns containing matching AlphaBlock or AlphaCard references. It follows nested blocks, AlphaBlock's JSON configuration and Card/List mode, and AlphaCard's current and legacy selectors. A completed scan saves its results and timestamp as Card post meta; opening the editor reloads that snapshot and displays its last scanned date and time. An interrupted scan leaves the previous snapshot in place. Shared Rows and synced Patterns are listed at their source; the scan does not trace every downstream placement or PHP calls to `Magic_Card::get_card()`. Results are only shown for content the current user can edit.
 
 To categorise a pattern, open it in the Site Editor, expand **Pattern Categories**, type a category name and press **Enter** (or comma) to add it to the pattern, then click **Save**. This works for new and existing category names. Text left in the input has not been assigned; clicking Save does not create a category from uncommitted input. **Settings > Pattern Categories** opens the native category manager for users with category-management permission. Its Count column shows how many patterns are assigned to each category.
 

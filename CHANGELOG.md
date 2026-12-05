@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.3.6 - 2026-12-05
+
+- Saved each completed Card usage scan and its timestamp on the Card, and restored saved results when reopening its editor.
+- Replaced the scan introduction with the last scanned date and time; interrupted scans keep the previous snapshot.
+
 ## 0.3.5 - 2026-12-05
 
 - Added a Where this Card is used meta box with an on-demand, bounded scan of saved block content and clickable edit links.

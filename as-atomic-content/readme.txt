@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.3.5
+Stable tag: 0.3.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,6 +13,7 @@ Manage ACF cards and rows alongside native WordPress patterns in one Atoms menu.
 AS Atomic Content provides ACF-backed Cards and Rows and links to WordPress-native Patterns. Atoms > Help offers file-backed guides with dynamic topics and section navigation. It ships ACF Local JSON for the existing Card Markup field group and post type definitions. The card and row post type slugs, original ACF keys, and card_markup field key are retained for compatibility with existing content.
 
 Each Card editor has a Where this Card is used meta box. Its on-demand scan lists editable content containing AlphaBlock and AlphaCard references to the Card, with links to the containing post, Row, or Pattern. Direct PHP calls and downstream placements of shared Rows or synced Patterns are not enumerated.
+Completed scan results and the last scanned date and time are saved on the Card and reloaded when the editor opens. An interrupted scan does not replace the previous results.
 
 Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-time legacy Pattern migration. On activation or update, legacy Pattern posts are copied to native wp_block patterns with Not synced status. The migration runs in batches, resumes safely, and keeps the source posts for recovery. Atoms > Patterns opens the native pattern manager. The hidden legacy Pattern posts keep their signed-in front-end URLs; anonymous visits return 404. Cards and Rows retain their existing visibility settings.
 
@@ -24,6 +25,10 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.3.6 =
+* Saved completed Card usage scans and their timestamps as Card post meta, with saved results shown when reopening the Card editor.
+* Replaced the scan introduction with the last scanned date and time; interrupted scans keep the previous snapshot.
 
 = 0.3.5 =
 * Added a Card editor meta box with an on-demand, paged scan for AlphaBlock and AlphaCard references in saved content.

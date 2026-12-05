@@ -56,11 +56,14 @@ try {
 	asac_card_usage_test_assert( asac_card_usage_find_matches( parse_blocks( get_post( $created[2] )->post_content ), $card_id ) === array( 'AlphaBlock', 'AlphaCard' ), 'Stored parser match failed: ' . get_post( $created[2] )->post_content );
 
 	$found = array();
+	asac_card_usage_test_assert( 'Last scanned: Never' === asac_card_usage_last_scan_label( $card_id ), 'New Card should show no previous scan.' );
 	for ( $page = 1; ; ++$page ) {
 		$result = asac_card_usage_scan_page( $card_id, $page );
 		foreach ( $result['items'] as $item ) {
 			$found[ $item['title'] ] = $item;
 		}
+		$saved_label = asac_card_usage_record_page( $card_id, 'cardusagetest123456', $page, $result );
+		asac_card_usage_test_assert( ! is_wp_error( $saved_label ), 'Scan page could not be saved.' );
 		if ( $page >= $result['pages'] ) {
 			break;
 		}
@@ -72,7 +75,24 @@ try {
 	asac_card_usage_test_assert( isset( $found['Card usage test legacy row'] ), 'Legacy AlphaCard row was missed.' );
 	asac_card_usage_test_assert( isset( $found['Card usage test pattern'] ), 'Pattern AlphaBlock override was missed.' );
 	asac_card_usage_test_assert( false !== strpos( $found['Card usage test pattern']['edit_url'], 'site-editor.php' ), 'Pattern edit link did not open the Site Editor.' );
-	echo "PASS: Card usage scan finds nested, current, legacy and Pattern references and skips List mode.\n";
+	$scan = get_post_meta( $card_id, '_asac_card_usage_scan', true );
+	asac_card_usage_test_assert( is_array( $scan ) && ! empty( $scan['scanned_at'] ) && count( $scan['items'] ) === count( $found ), 'Completed scan was not stored on the Card.' );
+	asac_card_usage_test_assert( $saved_label === asac_card_usage_last_scan_label( $card_id ) && false !== strpos( $saved_label, 'Last scanned:' ), 'Last scanned time was not displayed.' );
+	$saved_items = array();
+	foreach ( asac_card_usage_saved_items( $card_id ) as $item ) {
+		$saved_items[ $item['title'] ] = $item;
+	}
+	asac_card_usage_test_assert( isset( $saved_items['Card usage test positive'] ) && $saved_items['Card usage test positive']['blocks'] === array( 'AlphaBlock', 'AlphaCard' ), 'Saved results did not reload with edit links and block labels.' );
+	wp_set_current_user( 0 );
+	asac_card_usage_test_assert( array() === asac_card_usage_saved_items( $card_id ), 'Saved results leaked to a user without source editing permission.' );
+	wp_set_current_user( 1 );
+	$partial = $result;
+	$partial['pages'] = 2;
+	asac_card_usage_test_assert( false === asac_card_usage_record_page( $card_id, 'partialscantest1234', 1, $partial ) && get_post_meta( $card_id, '_asac_card_usage_scan', true ) === $scan, 'Partial scan replaced the completed snapshot.' );
+	delete_transient( 'asac_usage_' . md5( $card_id . '|' . get_current_user_id() . '|partialscantest1234' ) );
+	$interrupted = asac_card_usage_record_page( $card_id, 'interruptedtest1234', 2, $result );
+	asac_card_usage_test_assert( is_wp_error( $interrupted ) && get_post_meta( $card_id, '_asac_card_usage_scan', true ) === $scan, 'Interrupted scan replaced the completed snapshot.' );
+	echo "PASS: Card usage scan finds direct references, saves a complete snapshot and reloads it with a last-scan time.\n";
 } finally {
 	foreach ( $created as $id ) {
 		wp_delete_post( $id, true );
