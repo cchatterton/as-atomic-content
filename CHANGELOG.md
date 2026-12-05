@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.3.5 - 2026-12-05
+
+- Added a Where this Card is used meta box with an on-demand, bounded scan of saved block content and clickable edit links.
+- Recognised nested AlphaBlocks, JSON and runtime Card selections, AlphaCard's shared and legacy selectors, and native Pattern sources while excluding AlphaBlock List mode.
+- Restricted scan requests and returned content by editing permissions; documented direct PHP and indirect shared-content limits.
+
 ## 0.3.4 - 2026-11-15
 
 - Renamed the overview guide to Our Composable Atoms and explained the wider system of Cards, Rows, Patterns, LOV, Palette, and Local CSS/JavaScript.
