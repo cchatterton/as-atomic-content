@@ -255,10 +255,7 @@
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
 		renderSources();
-		if ( ! data.connectorAvailable ) {
-			notice.textContent = 'Activate and configure a vision-capable provider in Settings > Connectors.';
-			generate.disabled = true;
-		} else if ( ! data.localCssAvailable ) {
+		if ( ! data.localCssAvailable ) {
 			notice.textContent = 'AS Local CSS has no frontend bundle yet. Generation can use native block settings and any other CSS sources.';
 		}
 	} ).catch( ( error ) => { notice.textContent = error.message; } );

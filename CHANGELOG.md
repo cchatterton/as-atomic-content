@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.1 - 2026-12-09
+
+- Linked the Atoms submenu to Settings > Connectors when no image-capable AI connector is available, instead of presenting a disabled Generate button.
+- Matched TN Pallet's explicit image MIME capability probe for native WordPress AI connectors.
+
 ## 0.4.0 - 2026-12-09
 
 - Added Atoms > AI Pattern Gen for a description and up to three temporary clipboard mockups for mobile, tablet, and desktop.

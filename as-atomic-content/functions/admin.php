@@ -54,14 +54,24 @@ function asac_register_admin_menu() {
 		'site-editor.php?p=%2Fpattern&postType=wp_block'
 	);
 
-	$GLOBALS['asac_ai_patterns_hook'] = add_submenu_page(
-		$parent,
-		__( 'AI Pattern Gen', 'as-atomic-content' ),
-		__( 'AI Pattern Gen', 'as-atomic-content' ),
-		'edit_posts',
-		'as-atomic-content-ai-patterns',
-		'asac_render_ai_patterns_page'
-	);
+	if ( asac_ai_connector_available() ) {
+		$GLOBALS['asac_ai_patterns_hook'] = add_submenu_page(
+			$parent,
+			__( 'AI Pattern Gen', 'as-atomic-content' ),
+			__( 'AI Pattern Gen', 'as-atomic-content' ),
+			'edit_posts',
+			'as-atomic-content-ai-patterns',
+			'asac_render_ai_patterns_page'
+		);
+	} elseif ( current_user_can( 'manage_options' ) ) {
+		add_submenu_page(
+			$parent,
+			__( 'Set up AI Connectors', 'as-atomic-content' ),
+			__( 'AI Pattern Gen — Set up connector', 'as-atomic-content' ),
+			'manage_options',
+			'options-connectors.php'
+		);
+	}
 
 	$GLOBALS['asac_help_hook'] = add_submenu_page(
 		$parent,

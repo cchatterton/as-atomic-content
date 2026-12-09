@@ -146,14 +146,14 @@ function asac_ai_can_manage() {
 	return current_user_can( 'edit_theme_options' );
 }
 
-/** Probe connector capability without sending a user image or making a paid call. */
+/** Probe image and JSON connector capability without making a paid call. */
 function asac_ai_connector_available() {
 	if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
 		return false;
 	}
 	try {
 		$probe = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
-		return true === wp_ai_client_prompt( 'Describe a mockup.' )->with_file( $probe )->as_json_response()->is_supported_for_text_generation();
+		return true === wp_ai_client_prompt( 'Describe a mockup.' )->with_file( $probe, 'image/png' )->as_json_response()->is_supported_for_text_generation();
 	} catch ( Throwable $error ) {
 		return false;
 	}
@@ -249,7 +249,8 @@ function asac_ai_generate( $request ) {
 	try {
 		$prompt = wp_ai_client_prompt( $context )->using_system_instruction( $instruction )->as_json_response();
 		foreach ( $images as $viewport => $image ) {
-			$prompt = $prompt->with_text( strtoupper( $viewport ) . ' mockup reference:' )->with_file( $image );
+			$mime = substr( $image, 5, strpos( $image, ';' ) - 5 );
+			$prompt = $prompt->with_text( strtoupper( $viewport ) . ' mockup reference:' )->with_file( $image, $mime );
 		}
 		if ( true !== $prompt->is_supported_for_text_generation() ) {
 			return new WP_Error( 'asac_ai_unavailable', __( 'The configured connector does not support image interpretation and JSON text generation.', 'as-atomic-content' ), array( 'status' => 503 ) );
