@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.4 - 2026-12-09
+
+- Put generation progress and errors beside the Generate button, with a spinner, elapsed-time updates, and a three-minute timeout.
+- Explained that refreshing the page clears temporary clipboard mockups and surfaced non-JSON HTTP failures.
+
 ## 0.4.3 - 2026-12-09
 
 - Always show the AI Pattern Gen page and keep Generate available, regardless of provider detection.

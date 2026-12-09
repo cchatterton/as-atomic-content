@@ -20,12 +20,17 @@
 			credentials: 'same-origin'
 		} );
 		const data = await response.json().catch( () => ( {} ) );
-		if ( ! response.ok ) throw new Error( data.message || 'The request failed.' );
+		if ( ! response.ok ) throw new Error( data.message || 'The request failed (HTTP ' + response.status + ').' );
 		return data;
 	};
 
 	const notice = el( 'p', 'asac-ai-notice' );
-	notice.setAttribute( 'role', 'status' );
+	const actionNotice = el( 'p', 'asac-ai-action-notice' );
+	actionNotice.setAttribute( 'role', 'status' );
+	const setStatus = ( message ) => {
+		notice.textContent = message;
+		actionNotice.textContent = message;
+	};
 	const connectorInfo = el( 'p', 'asac-ai-connector-info' );
 	const connectorLink = el( 'a', '', 'Settings → Connectors' );
 	connectorLink.href = config.connectorsUrl;
@@ -61,17 +66,17 @@
 		try {
 			const data = await api( 'sources' );
 			showDiagnostics( data.connector );
-			notice.textContent = 'AI diagnostics refreshed.';
-		} catch ( error ) { notice.textContent = error.message; }
+			setStatus( 'AI diagnostics refreshed.' );
+		} catch ( error ) { setStatus( error.message ); }
 		finally { diagnosticsRefresh.disabled = false; }
 	} );
 	diagnosticsCopy.addEventListener( 'click', async () => {
 		try {
 			await navigator.clipboard.writeText( diagnosticsCode.value );
-			notice.textContent = 'AI diagnostics copied.';
+			setStatus( 'AI diagnostics copied.' );
 		} catch {
 			diagnosticsCode.select();
-			notice.textContent = 'Select the report and copy it with your keyboard.';
+			setStatus( 'Select the report and copy it with your keyboard.' );
 		}
 	} );
 	const descriptionLabel = el( 'label', '', 'Describe the block or section' );
@@ -112,18 +117,18 @@
 		zone.addEventListener( 'paste', ( event ) => {
 			const item = Array.from( event.clipboardData?.items || [] ).find( ( candidate ) => candidate.type.startsWith( 'image/' ) );
 			if ( ! item ) {
-				notice.textContent = 'Paste a PNG, JPEG or WebP image.';
+				setStatus( 'Paste a PNG, JPEG or WebP image.' );
 				return;
 			}
 			event.preventDefault();
 			const file = item.getAsFile();
 			if ( ! file || file.size > 6 * 1024 * 1024 || ! [ 'image/png', 'image/jpeg', 'image/webp' ].includes( file.type ) ) {
-				notice.textContent = 'Use a PNG, JPEG or WebP image no larger than 6 MB.';
+				setStatus( 'Use a PNG, JPEG or WebP image no larger than 6 MB.' );
 				return;
 			}
 			images[ viewport ] = file;
 			updateImage( viewport );
-			notice.textContent = viewport + ' mockup added.';
+			setStatus( viewport + ' mockup added.' );
 		} );
 		remove.addEventListener( 'click', () => { images[ viewport ] = null; updateImage( viewport ); } );
 		zone.append( preview, hint );
@@ -184,13 +189,16 @@
 			} );
 			sources = data.sources;
 			renderSources();
-			notice.textContent = 'CSS sources saved.';
-		} catch ( error ) { notice.textContent = error.message; }
+			setStatus( 'CSS sources saved.' );
+		} catch ( error ) { setStatus( error.message ); }
 	} );
 	sourceSection.append( sourceSummary, sourceInfo, sourceList, sourceAdd, sourceSave );
 
 	const generate = el( 'button', 'button button-primary button-hero', 'Generate pattern' );
 	generate.type = 'button';
+	const spinner = el( 'span', 'spinner' );
+	spinner.hidden = true;
+	spinner.setAttribute( 'aria-hidden', 'true' );
 	const result = el( 'section', 'asac-ai-result' );
 	const code = el( 'textarea', 'large-text code' );
 	code.readOnly = true;
@@ -248,41 +256,59 @@
 		} );
 	};
 	generate.addEventListener( 'click', async () => {
-		if ( description.value.trim().length < 10 || ! Object.values( images ).some( Boolean ) ) {
-			notice.textContent = 'Add a description of at least 10 characters and paste at least one mockup.';
+		const imageCount = Object.values( images ).filter( Boolean ).length;
+		if ( description.value.trim().length < 10 || ! imageCount ) {
+			setStatus( 'Add a description of at least 10 characters and paste at least one mockup. Pasted images are cleared when you refresh the page.' );
 			return;
 		}
 		generate.disabled = true;
-		notice.textContent = 'Generating and checking native blocks…';
+		generate.textContent = 'Generating…';
+		spinner.hidden = false;
+		spinner.classList.add( 'is-active' );
+		setStatus( 'Sending ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + ' to the AI connector. Keep this page open; the result will appear below.' );
 		result.hidden = true;
 		const body = new FormData();
 		body.append( 'description', description.value.trim() );
 		Object.entries( images ).forEach( ( [ viewport, file ] ) => { if ( file ) body.append( viewport, file, viewport + '.png' ); } );
+		const controller = new AbortController();
+		const started = Date.now();
+		const progress = window.setInterval( () => {
+			const seconds = Math.floor( ( Date.now() - started ) / 1000 );
+			setStatus( 'AI connector is still working… ' + seconds + ' seconds elapsed. Keep this page open; the result will appear below.' );
+		}, 5000 );
+		const timeout = window.setTimeout( () => controller.abort(), 180000 );
 		try {
-			const data = await api( 'generate', { method: 'POST', body } );
+			const data = await api( 'generate', { method: 'POST', body, signal: controller.signal } );
 			generated = serializePlan( data.blocks );
 			code.value = generated;
 			explanation.textContent = data.explanation || 'WordPress accepted every generated block.';
 			showPreviews( generated, data.styles );
 			result.hidden = false;
 			editLink.hidden = true;
-			notice.textContent = 'All blocks validated. Review the three previews before copying or saving.';
+			setStatus( 'Pattern generated and validated. Review the three previews below before copying or saving.' );
 		} catch ( error ) {
-			notice.textContent = error.message;
-		} finally { generate.disabled = false; }
+			setStatus( error.name === 'AbortError' ? 'The AI request took longer than three minutes. Try one smaller mockup, then retry.' : 'Generation stopped: ' + error.message );
+		} finally {
+			window.clearInterval( progress );
+			window.clearTimeout( timeout );
+			generate.disabled = false;
+			generate.textContent = 'Generate pattern';
+			spinner.classList.remove( 'is-active' );
+			spinner.hidden = true;
+		}
 	} );
 	copy.addEventListener( 'click', async () => {
 		try {
 			await navigator.clipboard.writeText( generated );
-			notice.textContent = 'Native block markup copied.';
+			setStatus( 'Native block markup copied.' );
 		} catch {
 			code.select();
-			notice.textContent = 'Select the markup and copy it with your keyboard.';
+			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
 	save.addEventListener( 'click', async () => {
 		if ( ! generated || ! saveTitle.value.trim() ) {
-			notice.textContent = 'Enter a pattern title first.';
+			setStatus( 'Enter a pattern title first.' );
 			return;
 		}
 		save.disabled = true;
@@ -294,18 +320,18 @@
 			} );
 			editLink.href = data.editUrl;
 			editLink.hidden = false;
-			notice.textContent = 'Draft unsynced Pattern saved. Review it in the WordPress editor before publishing.';
-		} catch ( error ) { notice.textContent = error.message; }
+			setStatus( 'Draft unsynced Pattern saved. Review it in the WordPress editor before publishing.' );
+		} catch ( error ) { setStatus( error.message ); }
 		finally { save.disabled = false; }
 	} );
 
-	root.append( notice, connectorInfo, diagnostics, descriptionLabel, imageGrid, sourceSection, generate, result );
+	root.append( notice, connectorInfo, diagnostics, descriptionLabel, imageGrid, sourceSection, actionNotice, generate, spinner, result );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
 		renderSources();
 		showDiagnostics( data.connector );
-		if ( ! data.localCssAvailable ) {
-			notice.textContent = 'AS Local CSS has no frontend bundle yet. Generation can use native block settings and any other CSS sources.';
+		if ( ! data.localCssAvailable && ! generate.disabled ) {
+			setStatus( 'AS Local CSS has no frontend bundle yet. Generation can use native block settings and any other CSS sources.' );
 		}
-	} ).catch( ( error ) => { notice.textContent = error.message; } );
+	} ).catch( ( error ) => { setStatus( error.message ); } );
 } )();
