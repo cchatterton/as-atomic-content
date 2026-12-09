@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.2 - 2026-12-09
+
+- Matched AlphaBlock's native configured-provider check so a configured OpenAI connector opens AI Pattern Gen.
+- Removed the structured JSON capability requirement from image generation and parsed JSON returned as text, with block validation unchanged.
+- Reported missing image interpretation capability only when the user submits a mockup.
+
 ## 0.4.1 - 2026-12-09
 
 - Linked the Atoms submenu to Settings > Connectors when no image-capable AI connector is available, instead of presenting a disabled Generate button.
