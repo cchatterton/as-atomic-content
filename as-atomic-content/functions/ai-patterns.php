@@ -41,6 +41,7 @@ function asac_enqueue_ai_patterns_assets( $hook ) {
 			'restUrl'    => esc_url_raw( rest_url( 'asac/v1/ai-patterns/' ) ),
 			'nonce'      => wp_create_nonce( 'wp_rest' ),
 			'canManage'  => current_user_can( 'edit_theme_options' ),
+			'connectorsUrl' => admin_url( 'options-connectors.php' ),
 			'palette'    => asac_ai_palette(),
 			'styles'     => asac_ai_style_urls(),
 		) ) . ';',
@@ -146,26 +147,50 @@ function asac_ai_can_manage() {
 	return current_user_can( 'edit_theme_options' );
 }
 
-/** Match the native configured-provider check used by AlphaBlock. */
-function asac_ai_connector_available() {
-	if ( ! function_exists( 'wp_supports_ai' ) || ! wp_supports_ai() || ! function_exists( 'wp_ai_client_prompt' ) || ! class_exists( \WordPress\AiClient\AiClient::class ) ) {
-		return false;
+/** Report provider state without hiding the generator or exposing credentials. */
+function asac_ai_connector_status() {
+	global $wp_version;
+	$status = array(
+		'pluginVersion' => ASAC_VERSION,
+		'wordpressVersion' => $wp_version,
+		'clientAvailable' => function_exists( 'wp_ai_client_prompt' ),
+		'aiEnabled' => function_exists( 'wp_supports_ai' ) && wp_supports_ai(),
+		'openAiPluginActive' => in_array( 'ai-provider-for-openai/plugin.php', (array) get_option( 'active_plugins', array() ), true ) || isset( get_site_option( 'active_sitewide_plugins', array() )['ai-provider-for-openai/plugin.php'] ),
+		'registered' => array(),
+		'configured' => array(),
+		'providerChecks' => array(),
+		'imageTextSupport' => null,
+		'diagnosticErrors' => array(),
+	);
+	if ( ! $status['clientAvailable'] || ! class_exists( \WordPress\AiClient\AiClient::class ) ) {
+		return $status;
 	}
 	try {
 		$registry = \WordPress\AiClient\AiClient::defaultRegistry();
 		foreach ( $registry->getRegisteredProviderIds() as $provider_id ) {
+			$provider_id = sanitize_key( $provider_id );
+			$status['registered'][] = $provider_id;
 			try {
-				if ( $registry->isProviderConfigured( $provider_id ) ) {
-					return true;
+				$configured = $registry->isProviderConfigured( $provider_id );
+				$status['providerChecks'][ $provider_id ] = $configured ? 'configured' : 'not confirmed';
+				if ( $configured ) {
+					$status['configured'][] = sanitize_key( $provider_id );
 				}
 			} catch ( Throwable $error ) {
-				// One provider must not hide another configured provider.
+				$status['providerChecks'][ $provider_id ] = 'check failed';
+				$status['diagnosticErrors'][] = 'provider check failed: ' . $provider_id;
 			}
 		}
 	} catch ( Throwable $error ) {
-		return false;
+		$status['diagnosticErrors'][] = 'provider registry unavailable';
 	}
-	return false;
+	try {
+		$probe = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+		$status['imageTextSupport'] = wp_ai_client_prompt( 'Describe this mockup.' )->with_file( $probe, 'image/png' )->is_supported_for_text_generation();
+	} catch ( Throwable $error ) {
+		$status['diagnosticErrors'][] = 'image model check failed';
+	}
+	return $status;
 }
 
 function asac_ai_get_sources() {
@@ -173,7 +198,7 @@ function asac_ai_get_sources() {
 		'sources' => asac_ai_extra_css_sources(),
 		'localCssAvailable' => '' !== asac_ai_local_css(),
 		'paletteAvailable' => ! empty( asac_ai_palette() ),
-		'connectorAvailable' => asac_ai_connector_available(),
+		'connector' => asac_ai_connector_status(),
 	) );
 }
 
@@ -261,12 +286,13 @@ function asac_ai_generate( $request ) {
 			$mime = substr( $image, 5, strpos( $image, ';' ) - 5 );
 			$prompt = $prompt->with_text( strtoupper( $viewport ) . ' mockup reference:' )->with_file( $image, $mime );
 		}
-		if ( true !== $prompt->is_supported_for_text_generation() ) {
-			return new WP_Error( 'asac_ai_unavailable', __( 'A WordPress AI provider is configured, but it does not offer a text model that can interpret these images. Check Settings > Connectors.', 'as-atomic-content' ), array( 'status' => 503 ) );
-		}
 		$reply = $prompt->generate_text();
-		if ( is_wp_error( $reply ) || ! is_string( $reply ) ) {
-			return new WP_Error( 'asac_ai_failed', __( 'The AI connector could not generate a pattern.', 'as-atomic-content' ), array( 'status' => 502 ) );
+		if ( is_wp_error( $reply ) ) {
+			$details = substr( sanitize_text_field( $reply->get_error_message() ), 0, 400 );
+			return new WP_Error( 'asac_ai_failed', sprintf( __( 'The AI connector could not generate a pattern (%1$s): %2$s', 'as-atomic-content' ), sanitize_key( $reply->get_error_code() ), $details ), array( 'status' => 502 ) );
+		}
+		if ( ! is_string( $reply ) ) {
+			return new WP_Error( 'asac_ai_failed', __( 'The AI connector returned no text.', 'as-atomic-content' ), array( 'status' => 502 ) );
 		}
 		$reply = trim( $reply );
 		$start = strpos( $reply, '{' );

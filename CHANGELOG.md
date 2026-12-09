@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.3 - 2026-12-09
+
+- Always show the AI Pattern Gen page and keep Generate available, regardless of provider detection.
+- Added copyable, credential-free WordPress AI diagnostics and a Settings > Connectors link on the page.
+- Submit image requests directly to the native AI client and report its error code when generation fails.
+
 ## 0.4.2 - 2026-12-09
 
 - Matched AlphaBlock's native configured-provider check so a configured OpenAI connector opens AI Pattern Gen.

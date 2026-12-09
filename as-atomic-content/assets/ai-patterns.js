@@ -26,6 +26,54 @@
 
 	const notice = el( 'p', 'asac-ai-notice' );
 	notice.setAttribute( 'role', 'status' );
+	const connectorInfo = el( 'p', 'asac-ai-connector-info' );
+	const connectorLink = el( 'a', '', 'Settings → Connectors' );
+	connectorLink.href = config.connectorsUrl;
+	const diagnostics = el( 'details', 'asac-ai-diagnostics' );
+	const diagnosticsSummary = el( 'summary', '', 'AI connector diagnostics' );
+	const diagnosticsHint = el( 'p', 'description', 'Safe to share: this report contains provider IDs and capability results, never API keys.' );
+	const diagnosticsCode = el( 'textarea', 'large-text code' );
+	diagnosticsCode.readOnly = true;
+	diagnosticsCode.rows = 12;
+	diagnosticsCode.setAttribute( 'aria-label', 'AI connector diagnostics report' );
+	const diagnosticsRefresh = el( 'button', 'button', 'Refresh diagnostics' );
+	const diagnosticsCopy = el( 'button', 'button', 'Copy diagnostics' );
+	diagnosticsRefresh.type = diagnosticsCopy.type = 'button';
+	diagnostics.append( diagnosticsSummary, diagnosticsHint, diagnosticsRefresh, diagnosticsCopy, diagnosticsCode );
+	const showDiagnostics = ( connector ) => {
+		diagnosticsCode.value = JSON.stringify( connector || {}, null, 2 );
+		connectorInfo.replaceChildren();
+		if ( ! connector?.clientAvailable ) {
+			connectorInfo.textContent = 'The WordPress AI Client is unavailable on this site.';
+		} else if ( ! connector.aiEnabled ) {
+			connectorInfo.textContent = 'WordPress AI is disabled on this site. You can still try Generate for a precise error.';
+		} else if ( connector.configured?.length ) {
+			connectorInfo.textContent = 'WordPress reports configured AI provider(s): ' + connector.configured.join( ', ' ) + '. Image support will be checked when you generate.';
+		} else if ( connector.registered?.length ) {
+			connectorInfo.textContent = 'WordPress sees AI provider(s) ' + connector.registered.join( ', ' ) + ', but cannot confirm their configuration. You can still try Generate.';
+		} else {
+			connectorInfo.textContent = 'WordPress reports no registered AI providers. You can still try Generate.';
+		}
+		if ( config.canManage ) connectorInfo.append( ' ', connectorLink );
+	};
+	diagnosticsRefresh.addEventListener( 'click', async () => {
+		diagnosticsRefresh.disabled = true;
+		try {
+			const data = await api( 'sources' );
+			showDiagnostics( data.connector );
+			notice.textContent = 'AI diagnostics refreshed.';
+		} catch ( error ) { notice.textContent = error.message; }
+		finally { diagnosticsRefresh.disabled = false; }
+	} );
+	diagnosticsCopy.addEventListener( 'click', async () => {
+		try {
+			await navigator.clipboard.writeText( diagnosticsCode.value );
+			notice.textContent = 'AI diagnostics copied.';
+		} catch {
+			diagnosticsCode.select();
+			notice.textContent = 'Select the report and copy it with your keyboard.';
+		}
+	} );
 	const descriptionLabel = el( 'label', '', 'Describe the block or section' );
 	const description = el( 'textarea', 'large-text' );
 	description.rows = 5;
@@ -251,10 +299,11 @@
 		finally { save.disabled = false; }
 	} );
 
-	root.append( notice, descriptionLabel, imageGrid, sourceSection, generate, result );
+	root.append( notice, connectorInfo, diagnostics, descriptionLabel, imageGrid, sourceSection, generate, result );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
 		renderSources();
+		showDiagnostics( data.connector );
 		if ( ! data.localCssAvailable ) {
 			notice.textContent = 'AS Local CSS has no frontend bundle yet. Generation can use native block settings and any other CSS sources.';
 		}

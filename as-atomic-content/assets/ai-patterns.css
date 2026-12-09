@@ -2,6 +2,10 @@
 .asac-ai-patterns label { display: block; font-weight: 600; margin: 24px 0; }
 .asac-ai-patterns textarea { margin-top: 8px; }
 .asac-ai-notice { min-height: 1.5em; font-weight: 600; }
+.asac-ai-connector-info { margin: 8px 0 16px; }
+.asac-ai-diagnostics { margin: 12px 0 24px; padding: 12px; border: 1px solid #c3c4c7; background: #fff; }
+.asac-ai-diagnostics summary { cursor: pointer; font-weight: 600; }
+.asac-ai-diagnostics button { margin: 0 8px 8px 0; }
 .asac-ai-image-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0; }
 .asac-ai-image-card { min-width: 0; }
 .asac-ai-paste-zone { min-height: 160px; border: 2px dashed #8c8f94; background: #fff; border-radius: 6px; padding: 12px; cursor: text; }
