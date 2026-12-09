@@ -25,6 +25,7 @@
 .asac-ai-style-mode-detail { font-weight: 400; color: #50575e; line-height: 1.4; }
 .asac-ai-action-notice { min-height: 1.5em; margin: 1rem 0 0.75rem; padding: 0.75rem 1rem; border-left: 0.25rem solid #2271b1; background: #fff; font-weight: 600; }
 .asac-ai-action-notice:empty { display: none; }
+.asac-ai-patterns .asac-ai-markup-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 14.3125rem; min-height: 3rem; margin: 0.5rem 0; padding: 0 1rem; }
 .asac-ai-patterns .asac-ai-generate { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
 .asac-ai-generate-spinner { display: none; width: 0.875rem; height: 0.875rem; box-sizing: border-box; border: 0.125rem solid rgba(255, 255, 255, 0.45); border-top-color: #fff; border-radius: 50%; }
 .asac-ai-patterns .button.button-primary.asac-ai-generate.is-generating:disabled { background: var(--asac-ai-button-background, #2271b1) !important; border-color: var(--asac-ai-button-border, #2271b1) !important; color: #fff !important; opacity: 1 !important; box-shadow: none; text-shadow: none; cursor: progress; }
@@ -47,7 +48,6 @@
 .asac-ai-source-row { display: flex; gap: 0.5rem; margin: 0.5rem 0; }
 .asac-ai-source-row input[type="url"] { flex: 1; }
 .asac-ai-result { margin-top: 2rem; }
-.asac-ai-result > button { margin: 0.5rem 0.5rem 0.5rem 0; }
 .asac-ai-full-response { margin: 1rem 0; padding: 0.75rem; border: 0.0625rem solid #c3c4c7; background: #fff; }
 .asac-ai-full-response summary { cursor: pointer; font-weight: 600; }
 .asac-ai-full-response textarea { margin-top: 1rem; }

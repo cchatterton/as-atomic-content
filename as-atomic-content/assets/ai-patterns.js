@@ -265,7 +265,7 @@
 	} );
 	sourceSection.append( sourceSummary, sourceInfo, sourceList, sourceAdd, sourceSave );
 
-	const generate = el( 'button', 'button button-primary button-hero asac-ai-generate' );
+	const generate = el( 'button', 'button button-primary button-hero asac-ai-markup-button asac-ai-generate' );
 	generate.type = 'button';
 	const spinner = el( 'span', 'asac-ai-generate-spinner' );
 	spinner.setAttribute( 'aria-hidden', 'true' );
@@ -282,7 +282,7 @@
 	const fullResponse = el( 'details', 'asac-ai-full-response' );
 	fullResponse.append( el( 'summary', '', 'Full AI response' ), rawResponse );
 	const explanation = el( 'p', 'description' );
-	const copy = el( 'button', 'button button-primary', 'Copy Block Markup' );
+	const copy = el( 'button', 'button button-primary button-hero asac-ai-markup-button', 'Copy Block Markup' );
 	copy.type = 'button';
 	result.hidden = true;
 	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, code, copy, fullResponse );

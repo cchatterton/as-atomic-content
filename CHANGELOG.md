@@ -2,6 +2,10 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.27 - 2026-12-09
+
+- Matched the Generate Block Markup and Copy Block Markup buttons in size and spacing.
+
 ## 0.4.26 - 2026-12-09
 
 - Gave the markup model the pasted atomic mockup alongside Sol's analysis so small visual details survive the handoff.
