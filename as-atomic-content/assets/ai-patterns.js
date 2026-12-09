@@ -9,7 +9,6 @@
 	let sources = [];
 	let generated = '';
 	let startedGeneration = false;
-	let imageTextSupport = null;
 	const el = ( tag, className, text ) => {
 		const node = document.createElement( tag );
 		if ( className ) node.className = className;
@@ -23,10 +22,7 @@
 			credentials: 'same-origin'
 		} );
 		const data = await response.json().catch( () => ( {} ) );
-		if ( ! response.ok ) {
-			const message = data.message || ( response.status === 502 ? 'The server returned HTTP 502 before WordPress supplied an AI error.' : 'The request failed (HTTP ' + response.status + ').' );
-			throw new Error( message );
-		}
+		if ( ! response.ok ) throw new Error( data.message || 'The request failed (HTTP ' + response.status + ').' );
 		return data;
 	};
 
@@ -84,7 +80,6 @@
 	diagnosticsRefresh.type = diagnosticsCopy.type = 'button';
 	diagnostics.append( diagnosticsSummary, connectorInfo, diagnosticsHint, diagnosticsRefresh, diagnosticsCopy, diagnosticsCode );
 	const showDiagnostics = ( connector ) => {
-		imageTextSupport = connector?.imageTextSupport ?? null;
 		diagnosticsCode.value = JSON.stringify( connector || {}, null, 2 );
 		connectorInfo.replaceChildren();
 		if ( ! connector?.clientAvailable ) {
@@ -92,13 +87,13 @@
 		} else if ( ! connector.aiEnabled ) {
 			connectorInfo.textContent = 'WordPress AI is disabled on this site. You can still try Generate for a precise error.';
 		} else if ( connector.configured?.length ) {
-			connectorInfo.textContent = 'WordPress reports configured AI provider(s): ' + connector.configured.join( ', ' ) + '.';
+			connectorInfo.textContent = 'WordPress reports configured AI provider(s): ' + connector.configured.join( ', ' ) + '. Image support will be checked when you generate.';
 		} else if ( connector.registered?.length ) {
 			connectorInfo.textContent = 'WordPress sees AI provider(s) ' + connector.registered.join( ', ' ) + ', but cannot confirm their configuration. You can still try Generate.';
 		} else {
 			connectorInfo.textContent = 'WordPress reports no registered AI providers. You can still try Generate.';
 		}
-		if ( connector?.configured?.length && imageTextSupport === false ) connectorInfo.append( ' The capability check did not find pasted-image input; Generate will still try the mockup and report any connector error.' );
+		if ( connector?.analysisModel && connector?.generationModel ) connectorInfo.append( ' Models: ' + connector.analysisModel + ' for mockup analysis; ' + connector.generationModel + ' for block markup.' );
 		if ( config.canManage ) connectorInfo.append( ' ', connectorLink );
 	};
 	diagnosticsRefresh.addEventListener( 'click', async () => {
@@ -363,14 +358,7 @@
 			fullResponse.open = false;
 			setStatus( 'AI response received. Review and copy the markup below.' );
 		} catch ( error ) {
-			let detail = '';
-			try {
-				const diagnosticsData = await api( 'sources' );
-				showDiagnostics( diagnosticsData.connector );
-				const trace = diagnosticsData.connector?.lastGeneration;
-				if ( trace?.stage ) detail = ' Last server stage: ' + trace.stage + ( trace.promptBytes ? ' (' + trace.promptBytes + ' prompt bytes)' : '' ) + '. See AI connector diagnostics.';
-			} catch { /* Preserve the original failure message when diagnostics are unavailable. */ }
-			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ' after ' + Math.round( ( Date.now() - started ) / 1000 ) + ' seconds: ' + error.message + detail );
+			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
 		} finally {
 			window.clearInterval( progress );
 			generate.disabled = false;

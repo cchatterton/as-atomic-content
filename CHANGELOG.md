@@ -2,6 +2,10 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.23 - 2026-12-09
+
+- Rolled AI Generate back to 0.4.20 behaviour at the user’s request. OpenAI Sol analyses pasted mockups, and Astra generates markup with the same prompt and UI flow as 0.4.20.
+
 ## 0.4.22 - 2026-12-09
 
 - Restored Sol and Astra as preferred OpenAI models while keeping automatic fallback to other compatible connectors.
