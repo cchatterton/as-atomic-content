@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.5
+Stable tag: 0.4.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,6 +27,11 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.4.6 =
+* Treat palette colours and CSS classes as design guidance instead of rejecting generated blocks when a class or colour is absent from the references.
+* Let safe inline Font Awesome markup live in native block content and keep empty icon tags valid when WordPress serializes them.
+* Send the full AS Local CSS bundle to the text-only generation request for better use of existing site styles.
 
 = 0.4.5 =
 * Analyse pasted mockups in parallel, then generate blocks in a separate native AI request with a three-minute overall limit and step-by-step progress.

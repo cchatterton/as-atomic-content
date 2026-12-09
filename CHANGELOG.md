@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.6 - 2026-12-09
+
+- Stopped rejecting AI output solely because a class or colour is absent from the two built-in design references.
+- Allowed sanitized inline Font Awesome markup inside native text blocks and normalized empty icon tags to keep WordPress block serialization valid.
+- Sent the full AS Local CSS bundle to the text-only generation step so the model can see the site's existing styles.
+
 ## 0.4.5 - 2026-12-09
 
 - Analysed one to three pasted mockups in parallel, then generated blocks in a separate native AI request so the form shows which stage is running or failed.

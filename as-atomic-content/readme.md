@@ -1,10 +1,12 @@
 # AS Atomic Content
 
-AlphaSys WordPress plugin, version 0.4.5. Requires WordPress 6.3 or later and Advanced Custom Fields 6.1 or later for Cards, Rows, and legacy Pattern migration.
+AlphaSys WordPress plugin, version 0.4.6. Requires WordPress 6.3 or later and Advanced Custom Fields 6.1 or later for Cards, Rows, and legacy Pattern migration.
 
 AI Pattern Gen is always available under Atoms. It shows a copyable, credential-free diagnostic report for WordPress AI providers and a link to Settings > Connectors. Generation needs the WordPress 7 AI Client and a provider that can interpret pasted images. The page does not use provider detection to hide its menu or disable Generate; the native AI client reports any request failure. When installed, it reads AS Local CSS's frontend bundle and TN Pallet's editor palette; otherwise it uses the theme palette and native block settings. Editors describe a section and paste at least one mobile, tablet, or desktop mockup directly from the clipboard. Images are processed only for that request and are not saved to Media Library. The generator creates Gutenberg block objects, validates their serialized output, previews three widths, and offers Copy blocks. Users who can manage patterns can also save a draft unsynced Pattern. Administrators can add up to ten active HTTPS stylesheets as additional CSS references.
 
 Generation analyses the pasted mockups in parallel, then builds the blocks in a separate native AI request. Each stage has an explicit outbound AI timeout, and the whole browser flow is limited to three minutes. The page shows step-by-step progress, a spinner and elapsed time beside the button, then displays the pattern or an error there. Refreshing the page clears clipboard mockups because they are only held in browser memory.
+
+TN Pallet and AS Local CSS guide the generated design; optional CSS sources add more context when configured. A generated class or colour outside those references is shown for review rather than rejected. When requested, Font Awesome markup can be placed inside a native text block as safe inline content. WordPress still validates the serialized blocks before they are offered for copying or saving.
 
 The plugin registers `card` and `row` through ACF Local JSON. It keeps the supplied ACF keys and the Card Markup field group, including the `card_markup` field key. Legacy `pattern` posts are copied to native WordPress `wp_block` patterns with `wp_pattern_sync_status` set to `unsynced`. The original posts are retained for recovery.
 

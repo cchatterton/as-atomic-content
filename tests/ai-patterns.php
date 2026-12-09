@@ -31,11 +31,17 @@ asac_ai_test( ! is_wp_error( asac_ai_check_block_plan( $plan, $palette, $classes
 
 $unknown_class = $plan;
 $unknown_class[0]['attributes']['className'] = 'invented-class';
-asac_ai_test( is_wp_error( asac_ai_check_block_plan( $unknown_class, $palette, $classes ) ), 'Unknown class was accepted.' );
+asac_ai_test( ! is_wp_error( asac_ai_check_block_plan( $unknown_class, $palette, $classes ) ), 'A class absent from the CSS blocked generation.' );
+
+$icon_plan = $plan;
+$icon_plan[0]['innerBlocks'][0]['name'] = 'core/paragraph';
+$icon_plan[0]['innerBlocks'][0]['attributes'] = array( 'content' => '<i class="fa-solid fa-people-group" aria-hidden="true"></i>' );
+$icon_result = asac_ai_check_block_plan( $icon_plan, $palette, $classes );
+asac_ai_test( ! is_wp_error( $icon_result ) && false !== strpos( $icon_result[0]['innerBlocks'][0]['attributes']['content'], 'fa-people-group' ) && false !== strpos( $icon_result[0]['innerBlocks'][0]['attributes']['content'], '&nbsp;' ), 'Font Awesome inline markup was removed or left empty.' );
 
 $unknown_colour = $plan;
 $unknown_colour[0]['attributes']['backgroundColor'] = 'unapproved';
-asac_ai_test( is_wp_error( asac_ai_check_block_plan( $unknown_colour, $palette, $classes ) ), 'Unknown palette slug was accepted.' );
+asac_ai_test( ! is_wp_error( asac_ai_check_block_plan( $unknown_colour, $palette, $classes ) ), 'A colour outside the palette blocked generation.' );
 
 $unknown_block = $plan;
 $unknown_block[0]['innerBlocks'][0]['name'] = 'core/html';
