@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.9 - 2026-12-09
+
+- Put the clipboard mockups first in the Atomic Pattern workflow and moved connector diagnostics below the design inputs.
+- Kept guidance text at normal weight and used a consistent heading level for the three mockup targets.
+
 ## 0.4.8 - 2026-12-09
 
 - Renamed Atoms > AI Pattern Gen to AI Generate and added Atomic Pattern, Card, and Complex Pattern choices.

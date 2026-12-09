@@ -132,7 +132,7 @@
 	};
 	[ 'mobile', 'tablet', 'desktop' ].forEach( ( viewport ) => {
 		const card = el( 'div', 'asac-ai-image-card' );
-		const title = el( 'h3', '', viewport[ 0 ].toUpperCase() + viewport.slice( 1 ) );
+		const title = el( 'h2', '', viewport[ 0 ].toUpperCase() + viewport.slice( 1 ) );
 		const zone = el( 'div', 'asac-ai-paste-zone' );
 		zone.tabIndex = 0;
 		zone.setAttribute( 'role', 'group' );
@@ -325,7 +325,7 @@
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
-	workflow.append( connectorInfo, diagnostics, imageGrid, descriptionLabel, sourceSection, actionNotice, generate, spinner, result );
+	workflow.append( imageGrid, descriptionLabel, sourceSection, connectorInfo, diagnostics, actionNotice, generate, spinner, result );
 	root.append( chooser, comingSoon, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
