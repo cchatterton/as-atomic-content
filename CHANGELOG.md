@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.18 - 2026-12-09
+
+- Added global site CSS variable definitions and palette variable guidance to the compact Astra prompt.
+- Asked Astra to prefer existing variables and `calc()` before literals, and `rem` before `px` for authored lengths.
+
 ## 0.4.17 - 2026-12-09
 
 - Included the effective spacing tokens and utility rules in Astra's context even when their original CSS chunk was omitted.
