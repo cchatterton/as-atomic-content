@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.19 - 2026-12-09
+
+- Added three Atomic Pattern modes: nearest with no custom CSS, nearest with variable-based custom CSS, and pixel-perfect to the pasted mockup.
+- Made the no-custom-CSS mode the first and default choice; each mode uses a distinct Astra instruction while sharing the same cached mockup analysis on the open page.
+
 ## 0.4.18 - 2026-12-09
 
 - Added global site CSS variable definitions and palette variable guidance to the compact Astra prompt.

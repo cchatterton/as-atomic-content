@@ -119,6 +119,32 @@
 	description.rows = 5;
 	description.placeholder = 'Optional: add content, layout or behaviour details that the mockup does not show.';
 	descriptionLabel.appendChild( description );
+	const styleModePicker = el( 'fieldset', 'asac-ai-style-mode' );
+	styleModePicker.appendChild( el( 'legend', '', 'How closely should the markup follow the mockup?' ) );
+	const styleModeHelp = el( 'p', 'description', 'The pasted image is a design guide. Choose how much custom CSS to use.' );
+	const styleModeChoices = el( 'div', 'asac-ai-style-mode-choices' );
+	let styleMode = 'classes';
+	[
+		[ 'classes', 'Nearest, no custom CSS', 'Use existing site classes and class-based WordPress presets. Approximate anything the design system cannot express.' ],
+		[ 'variables', 'Nearest, with variable-based CSS', 'Use site classes first, then block Additional CSS with existing variables when needed.' ],
+		[ 'pixel', 'Pixel-perfect to mockup', 'Use block Additional CSS and px values when needed to closely match the pasted image.' ]
+	].forEach( ( [ value, title, detail ] ) => {
+		const label = el( 'label', 'asac-ai-style-mode-choice' );
+		const input = el( 'input' );
+		input.type = 'radio';
+		input.name = 'asac-ai-style-mode';
+		input.value = value;
+		input.checked = value === styleMode;
+		label.classList.toggle( 'is-selected', input.checked );
+		input.addEventListener( 'change', () => {
+			styleMode = value;
+			styleModeChoices.querySelectorAll( '.asac-ai-style-mode-choice' ).forEach( ( choice ) => choice.classList.remove( 'is-selected' ) );
+			label.classList.add( 'is-selected' );
+		} );
+		label.append( input, el( 'span', 'asac-ai-style-mode-title', title ), el( 'span', 'asac-ai-style-mode-detail', detail ) );
+		styleModeChoices.appendChild( label );
+	} );
+	styleModePicker.append( styleModeHelp, styleModeChoices );
 	const imageGrid = el( 'div', 'asac-ai-image-grid asac-ai-atomic-image-grid' );
 	const complexImageGrid = el( 'div', 'asac-ai-image-grid' );
 	const imageCards = {};
@@ -317,7 +343,7 @@
 			const data = await requestStage( 'generate', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify( { description: description.value.trim(), analyses } )
+				body: JSON.stringify( { description: description.value.trim(), analyses, styleMode } )
 			} );
 			const response = typeof data.markup === 'string' ? data.markup : '';
 			rawResponse.value = response;
@@ -346,7 +372,7 @@
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
-	workflow.append( imageGrid, descriptionLabel, sourceSection, diagnostics, actionNotice, generate, result );
+	workflow.append( imageGrid, descriptionLabel, styleModePicker, sourceSection, diagnostics, actionNotice, generate, result );
 	root.append( chooser, cardNotice, complexPanel, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
