@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.13 - 2026-12-09
+
+- Used `gpt-6.1-sol` for mockup analysis and `gpt-6.2-astra` for block generation.
+- Replaced the full AS Local CSS bundle in the generation prompt with up to 16 KB of relevant site rules and a class list.
+- Asked the model to keep visible symbols in editable blocks and reuse existing classes before adding CSS.
+
 ## 0.4.12 - 2026-12-09
 
 - Required `gpt-6.1-sol` through the OpenAI connector for both mockup analysis and block generation, without automatic model fallback.

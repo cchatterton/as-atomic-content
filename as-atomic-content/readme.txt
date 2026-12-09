@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.12
+Stable tag: 0.4.13
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Manage ACF cards and rows alongside native WordPress patterns in one Atoms menu.
 
 AS Atomic Content provides ACF-backed Cards and Rows and links to WordPress-native Patterns. Atoms > Help offers file-backed guides with dynamic topics and section navigation. It ships ACF Local JSON for the existing Card Markup field group and post type definitions. The card and row post type slugs, original ACF keys, and card_markup field key are retained for compatibility with existing content.
 
-Atoms > AI Generate uses WordPress 7's AI Client and configured OpenAI connector, with gpt-6.1-sol required for mockup analysis and block generation. It also uses AS Local CSS's active frontend bundle and TN Pallet's editor palette. Choose Atomic Pattern to paste one temporary mockup and add optional written guidance. Card and Complex Pattern are under development; Complex Pattern shows three future viewport mockup targets. The full AI response is collapsed below the copyable Gutenberg markup. Generation asks the AI to place any needed CSS in the relevant block's Advanced > Additional CSS field. Images are not stored in Media Library. Optional CSS sources can be added by an administrator.
+Atoms > AI Generate uses WordPress 7's AI Client and configured OpenAI connector, with gpt-6.1-sol for mockup analysis and gpt-6.2-astra for block generation. It uses relevant rules from AS Local CSS's active frontend bundle and TN Pallet's editor palette. Choose Atomic Pattern to paste one temporary mockup and add optional written guidance. Card and Complex Pattern are under development; Complex Pattern shows three future viewport mockup targets. The full AI response is collapsed below the copyable Gutenberg markup. Generation asks the AI to place any needed CSS in the relevant block's Advanced > Additional CSS field. Images are not stored in Media Library. Optional CSS sources can be added by an administrator.
 
 Each Card editor has a Where this Card is used meta box. Its on-demand scan lists editable content containing AlphaBlock and AlphaCard references to the Card, with links to the containing post, Row, or Pattern. Direct PHP calls and downstream placements of shared Rows or synced Patterns are not enumerated.
 Completed scan results and the last scanned date and time are saved on the Card and reloaded when the editor opens. An interrupted scan does not replace the previous results.
@@ -27,6 +27,11 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.4.13 =
+* Use gpt-6.1-sol for mockup analysis and gpt-6.2-astra for block generation.
+* Send relevant AS Local CSS rules and available class names instead of the full CSS bundle in the generation request.
+* Prefer editable blocks for visible symbols and reuse existing site classes before adding custom CSS.
 
 = 0.4.12 =
 * Require gpt-6.1-sol through the OpenAI connector for both mockup analysis and block generation, with no model fallback.

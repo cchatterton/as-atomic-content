@@ -93,7 +93,7 @@
 		} else {
 			connectorInfo.textContent = 'WordPress reports no registered AI providers. You can still try Generate.';
 		}
-		if ( connector?.requiredModel ) connectorInfo.append( ' Required model: ' + connector.requiredModel + '.' );
+		if ( connector?.analysisModel && connector?.generationModel ) connectorInfo.append( ' Models: ' + connector.analysisModel + ' for mockup analysis; ' + connector.generationModel + ' for block markup.' );
 		if ( config.canManage ) connectorInfo.append( ' ', connectorLink );
 	};
 	diagnosticsRefresh.addEventListener( 'click', async () => {
