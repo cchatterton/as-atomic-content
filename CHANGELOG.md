@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.10 - 2026-12-09
+
+- Reduced Atomic Pattern to one clipboard mockup and moved the three viewport targets under Complex Pattern's Under development heading.
+- Collapsed Full AI response beneath the copyable markup.
+- Directed generation to use WordPress 7 per-block Additional CSS (`style.css`) on the relevant blocks instead of a separate site-wide CSS fallback.
+
 ## 0.4.9 - 2026-12-09
 
 - Put the clipboard mockups first in the Atomic Pattern workflow and moved connector diagnostics below the design inputs.

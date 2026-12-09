@@ -4,7 +4,7 @@
 	const root = document.getElementById( 'asac-ai-patterns-root' );
 	if ( ! config || ! root ) return;
 
-	const images = { mobile: null, tablet: null, desktop: null };
+	const images = { atomic: null, mobile: null, tablet: null, desktop: null };
 	const analysisCache = {};
 	let sources = [];
 	let generated = '';
@@ -36,9 +36,14 @@
 	const choices = el( 'div', 'asac-ai-choices' );
 	const workflow = el( 'div', 'asac-ai-workflow' );
 	workflow.hidden = true;
-	const comingSoon = el( 'p', 'asac-ai-coming-soon', 'Under development.' );
-	comingSoon.hidden = true;
-	comingSoon.setAttribute( 'role', 'status' );
+	const cardNotice = el( 'p', 'asac-ai-coming-soon', 'Under development.' );
+	cardNotice.hidden = true;
+	cardNotice.setAttribute( 'role', 'status' );
+	const complexPanel = el( 'section', 'asac-ai-complex-panel' );
+	complexPanel.hidden = true;
+	complexPanel.appendChild( el( 'h2', 'asac-ai-coming-soon', 'Under development' ) );
+	const complexStatus = el( 'p', 'asac-ai-complex-status' );
+	complexStatus.setAttribute( 'role', 'status' );
 	[
 		[ 'atomic', 'Atomic Pattern' ],
 		[ 'card', 'Card' ],
@@ -53,7 +58,8 @@
 			choices.querySelectorAll( '.asac-ai-choice' ).forEach( ( choice ) => choice.classList.remove( 'is-selected' ) );
 			label.classList.add( 'is-selected' );
 			workflow.hidden = value !== 'atomic';
-			comingSoon.hidden = value === 'atomic';
+			cardNotice.hidden = value !== 'card';
+			complexPanel.hidden = value !== 'complex';
 		} );
 		label.append( input, el( 'span', '', title ) );
 		choices.appendChild( label );
@@ -110,9 +116,10 @@
 	const descriptionLabel = el( 'label', '', 'Any additional instructions or guidance?' );
 	const description = el( 'textarea', 'large-text' );
 	description.rows = 5;
-	description.placeholder = 'Optional: add content, layout or behaviour details that the mockups do not show.';
+	description.placeholder = 'Optional: add content, layout or behaviour details that the mockup does not show.';
 	descriptionLabel.appendChild( description );
-	const imageGrid = el( 'div', 'asac-ai-image-grid' );
+	const imageGrid = el( 'div', 'asac-ai-image-grid asac-ai-atomic-image-grid' );
+	const complexImageGrid = el( 'div', 'asac-ai-image-grid' );
 	const imageCards = {};
 	const updateImage = ( viewport ) => {
 		const card = imageCards[ viewport ];
@@ -130,13 +137,13 @@
 			card.hint.textContent = 'Click here, then paste an image with Ctrl/Cmd+V';
 		}
 	};
-	[ 'mobile', 'tablet', 'desktop' ].forEach( ( viewport ) => {
+	[ 'atomic', 'mobile', 'tablet', 'desktop' ].forEach( ( viewport ) => {
 		const card = el( 'div', 'asac-ai-image-card' );
-		const title = el( 'h2', '', viewport[ 0 ].toUpperCase() + viewport.slice( 1 ) );
+		const title = el( viewport === 'atomic' ? 'h2' : 'h3', '', viewport === 'atomic' ? 'Paste a mockup' : viewport[ 0 ].toUpperCase() + viewport.slice( 1 ) );
 		const zone = el( 'div', 'asac-ai-paste-zone' );
 		zone.tabIndex = 0;
 		zone.setAttribute( 'role', 'group' );
-		zone.setAttribute( 'aria-label', 'Paste ' + viewport + ' mockup' );
+		zone.setAttribute( 'aria-label', viewport === 'atomic' ? 'Paste atomic pattern mockup' : 'Paste ' + viewport + ' mockup' );
 		const preview = el( 'div', 'asac-ai-image-preview' );
 		const hint = el( 'p', '', '' );
 		const remove = el( 'button', 'button-link', 'Remove image' );
@@ -156,15 +163,20 @@
 			}
 			images[ viewport ] = file;
 			updateImage( viewport );
-			setStatus( viewport + ' mockup added.' );
+			if ( viewport === 'atomic' ) {
+				setStatus( 'Atomic Pattern mockup added.' );
+			} else {
+				complexStatus.textContent = viewport + ' mockup added. Complex Pattern generation is under development.';
+			}
 		} );
 		remove.addEventListener( 'click', () => { images[ viewport ] = null; updateImage( viewport ); } );
 		zone.append( preview, hint );
 		card.append( title, zone, remove );
-		imageGrid.appendChild( card );
+		( viewport === 'atomic' ? imageGrid : complexImageGrid ).appendChild( card );
 		imageCards[ viewport ] = { preview, hint, remove };
 		updateImage( viewport );
 	} );
+	complexPanel.append( complexImageGrid, complexStatus );
 
 	const sourceSection = el( 'details', 'asac-ai-sources' );
 	const sourceSummary = el( 'summary', '', 'Other CSS to consider' );
@@ -234,11 +246,14 @@
 	const rawResponse = el( 'textarea', 'large-text code' );
 	rawResponse.readOnly = true;
 	rawResponse.rows = 14;
+	rawResponse.setAttribute( 'aria-label', 'Full AI response' );
+	const fullResponse = el( 'details', 'asac-ai-full-response' );
+	fullResponse.append( el( 'summary', '', 'Full AI response' ), rawResponse );
 	const explanation = el( 'p', 'description' );
 	const copy = el( 'button', 'button button-primary', 'Copy blocks' );
 	copy.type = 'button';
 	result.hidden = true;
-	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, code, copy, el( 'h3', '', 'Full AI response' ), rawResponse );
+	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, code, copy, fullResponse );
 	const blockMarkupFromResponse = ( response ) => {
 		const fenced = Array.from( response.matchAll( /```[^\n]*\n([\s\S]*?)```/g ) );
 		const blockFence = fenced.find( ( match ) => match[ 1 ].includes( '<!-- wp:' ) );
@@ -247,7 +262,7 @@
 
 	generate.addEventListener( 'click', async () => {
 		startedGeneration = true;
-		const selectedImages = Object.entries( images ).filter( ( [ , file ] ) => Boolean( file ) );
+		const selectedImages = images.atomic ? [ [ 'atomic', images.atomic ] ] : [];
 		const imageCount = selectedImages.length;
 		generate.disabled = true;
 		generate.textContent = 'Generating…';
@@ -292,7 +307,7 @@
 				setStatus( stage + '…' );
 				return { viewport, analysis: analysisCache[ viewport ].analysis };
 			} ) );
-			stage = 'Building native blocks from ' + imageCount + ' analysed mockup' + ( imageCount === 1 ? '' : 's' );
+			stage = imageCount ? 'Building native blocks from the analysed mockup' : 'Building native blocks';
 			setStatus( stage + '…' );
 			const data = await requestStage( 'generate', {
 				method: 'POST',
@@ -303,8 +318,9 @@
 			rawResponse.value = response;
 			generated = blockMarkupFromResponse( response );
 			code.value = generated;
-			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying.' : 'The WordPress markup is ready to copy. The full AI response, including any CSS fallback, appears below.';
+			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying.' : 'The WordPress markup is ready to copy. Expand Full AI response for the complete answer.';
 			result.hidden = false;
+			fullResponse.open = false;
 			setStatus( 'AI response received. Review and copy the markup below.' );
 		} catch ( error ) {
 			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
@@ -326,7 +342,7 @@
 		}
 	} );
 	workflow.append( imageGrid, descriptionLabel, sourceSection, connectorInfo, diagnostics, actionNotice, generate, spinner, result );
-	root.append( chooser, comingSoon, workflow );
+	root.append( chooser, cardNotice, complexPanel, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
 		renderSources();
