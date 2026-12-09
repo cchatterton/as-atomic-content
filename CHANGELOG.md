@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.12 - 2026-12-09
+
+- Required `gpt-6.1-sol` through the OpenAI connector for both mockup analysis and block generation, without automatic model fallback.
+- Included the required model in connector diagnostics and surfaced an unavailable-model error.
+
 ## 0.4.11 - 2026-12-09
 
 - Kept the Generate button high contrast during processing and aligned its progress indicator with the label.
