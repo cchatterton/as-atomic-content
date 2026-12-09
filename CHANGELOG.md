@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.26 - 2026-12-09
+
+- Gave the markup model the pasted atomic mockup alongside Sol's analysis so small visual details survive the handoff.
+- Prioritised native WordPress editor controls, including editable RichText Highlight, over equivalent site classes. Allowed WordPress-generated Highlight markup while keeping authored block CSS out of HTML style attributes.
+
 ## 0.4.25 - 2026-12-09
 
 - Restored the 0.4.23 generator prompt at the user’s request, removing icon-specific sizing guidance introduced in 0.4.24.

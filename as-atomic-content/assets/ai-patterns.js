@@ -344,10 +344,14 @@
 			} ) );
 			stage = imageCount ? 'Building native blocks from the analysed mockup' : 'Building native blocks';
 			setStatus( stage + '…' );
+			const generationBody = new FormData();
+			generationBody.append( 'description', description.value.trim() );
+			generationBody.append( 'analyses', JSON.stringify( analyses ) );
+			generationBody.append( 'styleMode', styleMode );
+			if ( images.atomic ) generationBody.append( 'mockup', images.atomic, 'atomic.png' );
 			const data = await requestStage( 'generate', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify( { description: description.value.trim(), analyses, styleMode } )
+				body: generationBody
 			} );
 			const response = typeof data.markup === 'string' ? data.markup : '';
 			rawResponse.value = response;
