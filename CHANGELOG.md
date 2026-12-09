@@ -2,6 +2,10 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.25 - 2026-12-09
+
+- Restored the 0.4.23 generator prompt at the user’s request, removing icon-specific sizing guidance introduced in 0.4.24.
+
 ## 0.4.24 - 2026-12-09
 
 - Adjusted atomic mockup analysis to describe compact icon dimensions separately from group padding.

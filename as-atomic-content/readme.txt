@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.24
+Stable tag: 0.4.25
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,9 +28,8 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 
 == Changelog ==
 
-= 0.4.24 =
-* Ask image analysis to distinguish compact icon size from surrounding spacing.
-* Ask block generation not to enlarge an icon or badge with a padding utility when its shape class already sizes it.
+= 0.4.25 =
+* Restore the 0.4.23 generator prompt without icon-specific sizing guidance.
 
 = 0.4.23 =
 * Restore AI Generate to the 0.4.20 behaviour, including required OpenAI Sol and Astra models and the original mockup flow.
