@@ -424,14 +424,15 @@ function asac_ai_analyze( $request ) {
 			->using_request_options( \WordPress\AiClient\Providers\Http\DTO\RequestOptions::fromArray( array( 'timeout' => 85.0 ) ) );
 		$reply = $prompt->generate_text();
 		if ( is_wp_error( $reply ) ) {
-			return new WP_Error( 'asac_ai_analyze_failed', sprintf( __( 'The %1$s mockup could not be analysed (%2$s): %3$s', 'as-atomic-content' ), $viewport, sanitize_key( $reply->get_error_code() ), substr( sanitize_text_field( $reply->get_error_message() ), 0, 300 ) ), array( 'status' => 502 ) );
+			return new WP_Error( 'asac_ai_analyze_failed', sprintf( __( 'The %1$s mockup could not be analysed (%2$s): %3$s', 'as-atomic-content' ), $viewport, sanitize_key( $reply->get_error_code() ), substr( sanitize_text_field( $reply->get_error_message() ), 0, 300 ) ), array( 'status' => 424 ) );
 		}
 		if ( ! is_string( $reply ) ) {
-			return new WP_Error( 'asac_ai_analyze_failed', __( 'The AI connector returned no mockup analysis.', 'as-atomic-content' ), array( 'status' => 502 ) );
+			return new WP_Error( 'asac_ai_analyze_failed', __( 'The AI connector returned no mockup analysis.', 'as-atomic-content' ), array( 'status' => 424 ) );
 		}
 		return rest_ensure_response( array( 'viewport' => $viewport, 'analysis' => substr( sanitize_textarea_field( $reply ), 0, 4000 ) ) );
 	} catch ( Throwable $error ) {
-		return new WP_Error( 'asac_ai_analyze_failed', __( 'The AI connector failed while analysing the mockup.', 'as-atomic-content' ), array( 'status' => 502 ) );
+		error_log( '[ASAC AI] Mockup analysis exception: ' . $error->getMessage() );
+		return new WP_Error( 'asac_ai_analyze_failed', __( 'The AI connector failed while analysing the mockup. Check the WP Engine error log for ASAC AI details.', 'as-atomic-content' ), array( 'status' => 424 ) );
 	}
 }
 
@@ -501,14 +502,15 @@ function asac_ai_generate( $request ) {
 		$reply = $prompt->generate_text();
 		if ( is_wp_error( $reply ) ) {
 			$details = substr( sanitize_text_field( $reply->get_error_message() ), 0, 400 );
-			return new WP_Error( 'asac_ai_failed', sprintf( __( 'The AI connector could not generate a pattern (%1$s): %2$s', 'as-atomic-content' ), sanitize_key( $reply->get_error_code() ), $details ), array( 'status' => 502 ) );
+			return new WP_Error( 'asac_ai_failed', sprintf( __( 'The AI connector could not generate a pattern (%1$s): %2$s', 'as-atomic-content' ), sanitize_key( $reply->get_error_code() ), $details ), array( 'status' => 424 ) );
 		}
 		if ( ! is_string( $reply ) ) {
-			return new WP_Error( 'asac_ai_failed', __( 'The AI connector returned no text.', 'as-atomic-content' ), array( 'status' => 502 ) );
+			return new WP_Error( 'asac_ai_failed', __( 'The AI connector returned no text.', 'as-atomic-content' ), array( 'status' => 424 ) );
 		}
 		return rest_ensure_response( array( 'markup' => trim( $reply ) ) );
 	} catch ( Throwable $error ) {
-		return new WP_Error( 'asac_ai_failed', __( 'The AI connector failed. Check Settings > Connectors and retry.', 'as-atomic-content' ), array( 'status' => 502 ) );
+		error_log( '[ASAC AI] Markup generation exception: ' . $error->getMessage() );
+		return new WP_Error( 'asac_ai_failed', __( 'The AI connector failed. Check the WP Engine error log for ASAC AI details.', 'as-atomic-content' ), array( 'status' => 424 ) );
 	}
 }
 

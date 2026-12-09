@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AS Atomic Content
  * Description: ACF cards and rows with WordPress-native patterns under one Atoms menu.
- * Version: 0.4.29
+ * Version: 0.4.30
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Author: AlphaSys
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ASAC_VERSION', '0.4.29' );
+define( 'ASAC_VERSION', '0.4.30' );
 define( 'ASAC_AI_ANALYSIS_MODEL', 'gpt-6.1-sol' );
 define( 'ASAC_AI_GENERATION_MODEL', 'gpt-6.2-astra' );
 define( 'ASAC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

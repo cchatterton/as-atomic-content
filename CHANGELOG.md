@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.30 - 2026-12-09
+
+- Return connector failures as JSON with HTTP 424 so the hosting gateway does not replace the useful WordPress error with a generic 502 page.
+- Record caught AI exceptions in the WP Engine PHP error log for diagnosis without exposing them to editors.
+
 ## 0.4.29 - 2026-12-09
 
 - Kept AI-generated atomic patterns focused on editable layout and styles, using native Image placeholders for icons and illustrations without supplied assets rather than invented embedded SVGs.
