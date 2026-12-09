@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.15 - 2026-12-09
+
+- Included existing visual-effect rules, including pseudo-element effects, in the compact Astra context.
+- Asked Astra to reuse a matching shared class rather than recreate its effect in per-block Additional CSS.
+
 ## 0.4.14 - 2026-12-09
 
 - Removed example-specific class preferences so mockup content drives the CSS rule selection.
