@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.8 - 2026-12-09
+
+- Renamed Atoms > AI Pattern Gen to AI Generate and added Atomic Pattern, Card, and Complex Pattern choices.
+- Kept generation available for Atomic Pattern; Card and Complex Pattern show Under development.
+- Placed the three clipboard mockups before optional written guidance, and removed generated previews and direct draft Pattern saving.
+
 ## 0.4.7 - 2026-12-09
 
 - Removed plugin-specific generation gates for minimum description length, required images, allowed block types, allowed attributes, and block serialization.

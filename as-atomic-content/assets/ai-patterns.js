@@ -26,13 +26,39 @@
 		return data;
 	};
 
-	const notice = el( 'p', 'asac-ai-notice' );
 	const actionNotice = el( 'p', 'asac-ai-action-notice' );
 	actionNotice.setAttribute( 'role', 'status' );
 	const setStatus = ( message ) => {
-		notice.textContent = message;
 		actionNotice.textContent = message;
 	};
+	const chooser = el( 'fieldset', 'asac-ai-chooser' );
+	chooser.appendChild( el( 'legend', '', 'What are we generating?' ) );
+	const choices = el( 'div', 'asac-ai-choices' );
+	const workflow = el( 'div', 'asac-ai-workflow' );
+	workflow.hidden = true;
+	const comingSoon = el( 'p', 'asac-ai-coming-soon', 'Under development.' );
+	comingSoon.hidden = true;
+	comingSoon.setAttribute( 'role', 'status' );
+	[
+		[ 'atomic', 'Atomic Pattern' ],
+		[ 'card', 'Card' ],
+		[ 'complex', 'Complex Pattern' ]
+	].forEach( ( [ value, title ] ) => {
+		const label = el( 'label', 'asac-ai-choice' );
+		const input = el( 'input' );
+		input.type = 'radio';
+		input.name = 'asac-ai-generation-type';
+		input.value = value;
+		input.addEventListener( 'change', () => {
+			choices.querySelectorAll( '.asac-ai-choice' ).forEach( ( choice ) => choice.classList.remove( 'is-selected' ) );
+			label.classList.add( 'is-selected' );
+			workflow.hidden = value !== 'atomic';
+			comingSoon.hidden = value === 'atomic';
+		} );
+		label.append( input, el( 'span', '', title ) );
+		choices.appendChild( label );
+	} );
+	chooser.appendChild( choices );
 	const connectorInfo = el( 'p', 'asac-ai-connector-info' );
 	const connectorLink = el( 'a', '', 'Settings → Connectors' );
 	connectorLink.href = config.connectorsUrl;
@@ -81,10 +107,10 @@
 			setStatus( 'Select the report and copy it with your keyboard.' );
 		}
 	} );
-	const descriptionLabel = el( 'label', '', 'Describe the block or section' );
+	const descriptionLabel = el( 'label', '', 'Any additional instructions or guidance?' );
 	const description = el( 'textarea', 'large-text' );
 	description.rows = 5;
-	description.placeholder = 'Describe the content, layout, emphasis and behaviour you want at each viewport.';
+	description.placeholder = 'Optional: add content, layout or behaviour details that the mockups do not show.';
 	descriptionLabel.appendChild( description );
 	const imageGrid = el( 'div', 'asac-ai-image-grid' );
 	const imageCards = {};
@@ -109,7 +135,7 @@
 		const title = el( 'h3', '', viewport[ 0 ].toUpperCase() + viewport.slice( 1 ) );
 		const zone = el( 'div', 'asac-ai-paste-zone' );
 		zone.tabIndex = 0;
-		zone.setAttribute( 'role', 'button' );
+		zone.setAttribute( 'role', 'group' );
 		zone.setAttribute( 'aria-label', 'Paste ' + viewport + ' mockup' );
 		const preview = el( 'div', 'asac-ai-image-preview' );
 		const hint = el( 'p', '', '' );
@@ -142,7 +168,7 @@
 
 	const sourceSection = el( 'details', 'asac-ai-sources' );
 	const sourceSummary = el( 'summary', '', 'Other CSS to consider' );
-	const sourceInfo = el( 'p', 'description', 'Add stylesheets already active on the site. Sources are used as design references and in the preview.' );
+	const sourceInfo = el( 'p', 'description', 'Add stylesheets already active on the site. Sources are used as design references.' );
 	const sourceList = el( 'div', 'asac-ai-source-list' );
 	const sourceAdd = el( 'button', 'button', 'Add CSS source' );
 	const sourceSave = el( 'button', 'button', 'Save CSS sources' );
@@ -196,7 +222,7 @@
 	} );
 	sourceSection.append( sourceSummary, sourceInfo, sourceList, sourceAdd, sourceSave );
 
-	const generate = el( 'button', 'button button-primary button-hero', 'Generate pattern' );
+	const generate = el( 'button', 'button button-primary button-hero', 'Generate Atomic Pattern' );
 	generate.type = 'button';
 	const spinner = el( 'span', 'spinner' );
 	spinner.hidden = true;
@@ -208,43 +234,17 @@
 	const rawResponse = el( 'textarea', 'large-text code' );
 	rawResponse.readOnly = true;
 	rawResponse.rows = 14;
-	const previews = el( 'div', 'asac-ai-previews' );
 	const explanation = el( 'p', 'description' );
 	const copy = el( 'button', 'button button-primary', 'Copy blocks' );
 	copy.type = 'button';
-	const saveTitle = el( 'input' );
-	saveTitle.type = 'text';
-	saveTitle.placeholder = 'Pattern title';
-	saveTitle.setAttribute( 'aria-label', 'Pattern title' );
-	const save = el( 'button', 'button', 'Save as draft unsynced Pattern' );
-	save.type = 'button';
-	const editLink = el( 'a', 'button', 'Edit saved Pattern' );
-	editLink.hidden = true;
 	result.hidden = true;
-	save.hidden = saveTitle.hidden = ! config.canManage;
-	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, previews, code, copy, el( 'h3', '', 'Full AI response' ), rawResponse, saveTitle, save, editLink );
+	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, code, copy, el( 'h3', '', 'Full AI response' ), rawResponse );
 	const blockMarkupFromResponse = ( response ) => {
 		const fenced = Array.from( response.matchAll( /```[^\n]*\n([\s\S]*?)```/g ) );
 		const blockFence = fenced.find( ( match ) => match[ 1 ].includes( '<!-- wp:' ) );
 		return blockFence ? blockFence[ 1 ].trim() : response.trim();
 	};
 
-	const showPreviews = ( markup, styles ) => {
-		previews.replaceChildren();
-		[ [ 'Mobile', 375 ], [ 'Tablet', 768 ], [ 'Desktop', 1200 ] ].forEach( ( [ label, width ] ) => {
-			const panel = el( 'div', 'asac-ai-preview-panel' );
-			panel.appendChild( el( 'h3', '', label ) );
-			const iframe = el( 'iframe' );
-			iframe.title = label + ' pattern preview';
-			iframe.width = width;
-			iframe.height = 430;
-			iframe.sandbox = '';
-			const links = ( styles || [] ).filter( ( url ) => /^https?:\/\//.test( url ) ).map( ( url ) => '<link rel="stylesheet" href="' + url.replace( /&/g, '&amp;' ).replace( /"/g, '&quot;' ) + '">' ).join( '' );
-			iframe.srcdoc = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' + links + '<style>body{margin:16px;font-family:Arial,sans-serif}.wp-block-group{box-sizing:border-box}.wp-block-buttons{display:flex;gap:1rem}.wp-block-button__link{display:inline-block;text-decoration:none}</style></head><body>' + markup + '</body></html>';
-			panel.appendChild( iframe );
-			previews.appendChild( panel );
-		} );
-	};
 	generate.addEventListener( 'click', async () => {
 		startedGeneration = true;
 		const selectedImages = Object.entries( images ).filter( ( [ , file ] ) => Boolean( file ) );
@@ -303,17 +303,15 @@
 			rawResponse.value = response;
 			generated = blockMarkupFromResponse( response );
 			code.value = generated;
-			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying or saving.' : 'The WordPress markup is ready to copy. The full AI response, including any CSS fallback, appears below.';
-			showPreviews( generated, data.styles );
+			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying.' : 'The WordPress markup is ready to copy. The full AI response, including any CSS fallback, appears below.';
 			result.hidden = false;
-			editLink.hidden = true;
-			setStatus( 'AI response received. Review the markup and previews below.' );
+			setStatus( 'AI response received. Review and copy the markup below.' );
 		} catch ( error ) {
 			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
 		} finally {
 			window.clearInterval( progress );
 			generate.disabled = false;
-			generate.textContent = 'Generate pattern';
+			generate.textContent = 'Generate Atomic Pattern';
 			spinner.classList.remove( 'is-active' );
 			spinner.hidden = true;
 		}
@@ -327,23 +325,8 @@
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
-	save.addEventListener( 'click', async () => {
-		save.disabled = true;
-		try {
-			const title = saveTitle.value.trim() || 'AI Pattern ' + new Date().toLocaleString();
-			const data = await api( 'save', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify( { title, content: generated } )
-			} );
-			editLink.href = data.editUrl;
-			editLink.hidden = false;
-			setStatus( 'Draft unsynced Pattern saved. Review it in the WordPress editor before publishing.' );
-		} catch ( error ) { setStatus( error.message ); }
-		finally { save.disabled = false; }
-	} );
-
-	root.append( notice, connectorInfo, diagnostics, descriptionLabel, imageGrid, sourceSection, actionNotice, generate, spinner, result );
+	workflow.append( connectorInfo, diagnostics, imageGrid, descriptionLabel, sourceSection, actionNotice, generate, spinner, result );
+	root.append( chooser, comingSoon, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];
 		renderSources();

@@ -14,4 +14,4 @@ if ( false === strpos( $css_context, '.site-default' ) || false === strpos( $css
 	throw new RuntimeException( 'Optional CSS context lost the beginning or end.' );
 }
 
-echo "AI Pattern Gen CSS context checks passed.\n";
+echo "AI Generate CSS context checks passed.\n";

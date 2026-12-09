@@ -56,8 +56,8 @@ function asac_register_admin_menu() {
 
 	$GLOBALS['asac_ai_patterns_hook'] = add_submenu_page(
 		$parent,
-		__( 'AI Pattern Gen', 'as-atomic-content' ),
-		__( 'AI Pattern Gen', 'as-atomic-content' ),
+		__( 'AI Generate', 'as-atomic-content' ),
+		__( 'AI Generate', 'as-atomic-content' ),
 		'edit_posts',
 		'as-atomic-content-ai-patterns',
 		'asac_render_ai_patterns_page'
