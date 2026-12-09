@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.28 - 2026-12-09
+
+- Told AI Generate whether the site exposes the Buttons Block spacing control, so a hidden `blockGap` attribute is not treated as an editable setting.
+- Directed markup generation to use an existing gap utility class when the spacing control is hidden, retaining per-block Additional CSS for modes that permit it.
+
 ## 0.4.27 - 2026-12-09
 
 - Matched the Generate Block Markup and Copy Block Markup buttons in size and spacing.
