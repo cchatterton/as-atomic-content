@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.24 - 2026-12-09
+
+- Adjusted atomic mockup analysis to describe compact icon dimensions separately from group padding.
+- Directed block generation to avoid stacking padding utilities onto shape classes when that enlarges an icon beyond the mockup.
+
 ## 0.4.23 - 2026-12-09
 
 - Rolled AI Generate back to 0.4.20 behaviour at the user’s request. OpenAI Sol analyses pasted mockups, and Astra generates markup with the same prompt and UI flow as 0.4.20.
