@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.16
+Stable tag: 0.4.17
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,6 +27,10 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.4.17 =
+* Include the site's spacing tokens and utility class rules in the Astra generation context.
+* Prefer a suitable spacing utility over per-block Additional CSS, while retaining Additional CSS for unmatched spacing.
 
 = 0.4.16 =
 * Ask Astra for saved block HTML without inline style attributes.

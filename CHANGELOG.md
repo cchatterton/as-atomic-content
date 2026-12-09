@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.17 - 2026-12-09
+
+- Included the effective spacing tokens and utility rules in Astra's context even when their original CSS chunk was omitted.
+- Asked Astra to use a suitable spacing class before writing one-off gap or padding in Additional CSS.
+
 ## 0.4.16 - 2026-12-09
 
 - Directed Astra to omit all inline HTML style attributes from generated block markup.
