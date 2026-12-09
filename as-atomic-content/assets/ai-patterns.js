@@ -78,7 +78,7 @@
 	const diagnosticsRefresh = el( 'button', 'button', 'Refresh diagnostics' );
 	const diagnosticsCopy = el( 'button', 'button', 'Copy diagnostics' );
 	diagnosticsRefresh.type = diagnosticsCopy.type = 'button';
-	diagnostics.append( diagnosticsSummary, diagnosticsHint, diagnosticsRefresh, diagnosticsCopy, diagnosticsCode );
+	diagnostics.append( diagnosticsSummary, connectorInfo, diagnosticsHint, diagnosticsRefresh, diagnosticsCopy, diagnosticsCode );
 	const showDiagnostics = ( connector ) => {
 		diagnosticsCode.value = JSON.stringify( connector || {}, null, 2 );
 		connectorInfo.replaceChildren();
@@ -234,11 +234,12 @@
 	} );
 	sourceSection.append( sourceSummary, sourceInfo, sourceList, sourceAdd, sourceSave );
 
-	const generate = el( 'button', 'button button-primary button-hero', 'Generate Atomic Pattern' );
+	const generate = el( 'button', 'button button-primary button-hero asac-ai-generate' );
 	generate.type = 'button';
-	const spinner = el( 'span', 'spinner' );
-	spinner.hidden = true;
+	const spinner = el( 'span', 'asac-ai-generate-spinner' );
 	spinner.setAttribute( 'aria-hidden', 'true' );
+	const generateLabel = el( 'span', '', 'Generate Block Markup' );
+	generate.append( spinner, generateLabel );
 	const result = el( 'section', 'asac-ai-result' );
 	const code = el( 'textarea', 'large-text code' );
 	code.readOnly = true;
@@ -250,7 +251,7 @@
 	const fullResponse = el( 'details', 'asac-ai-full-response' );
 	fullResponse.append( el( 'summary', '', 'Full AI response' ), rawResponse );
 	const explanation = el( 'p', 'description' );
-	const copy = el( 'button', 'button button-primary', 'Copy blocks' );
+	const copy = el( 'button', 'button button-primary', 'Copy Block Markup' );
 	copy.type = 'button';
 	result.hidden = true;
 	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, code, copy, fullResponse );
@@ -264,10 +265,13 @@
 		startedGeneration = true;
 		const selectedImages = images.atomic ? [ [ 'atomic', images.atomic ] ] : [];
 		const imageCount = selectedImages.length;
+		const buttonStyle = window.getComputedStyle( generate );
+		generate.style.setProperty( '--asac-ai-button-background', buttonStyle.backgroundColor );
+		generate.style.setProperty( '--asac-ai-button-border', buttonStyle.borderColor );
 		generate.disabled = true;
-		generate.textContent = 'Generating…';
-		spinner.hidden = false;
-		spinner.classList.add( 'is-active' );
+		generate.classList.add( 'is-generating' );
+		generate.setAttribute( 'aria-busy', 'true' );
+		generateLabel.textContent = 'Generating…';
 		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : 'Sending the description to the AI connector. Keep this page open.' );
 		result.hidden = true;
 		const started = Date.now();
@@ -327,9 +331,9 @@
 		} finally {
 			window.clearInterval( progress );
 			generate.disabled = false;
-			generate.textContent = 'Generate Atomic Pattern';
-			spinner.classList.remove( 'is-active' );
-			spinner.hidden = true;
+			generate.classList.remove( 'is-generating' );
+			generate.removeAttribute( 'aria-busy' );
+			generateLabel.textContent = 'Generate Block Markup';
 		}
 	} );
 	copy.addEventListener( 'click', async () => {
@@ -341,7 +345,7 @@
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
-	workflow.append( imageGrid, descriptionLabel, sourceSection, connectorInfo, diagnostics, actionNotice, generate, spinner, result );
+	workflow.append( imageGrid, descriptionLabel, sourceSection, diagnostics, actionNotice, generate, result );
 	root.append( chooser, cardNotice, complexPanel, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];

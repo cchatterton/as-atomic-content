@@ -10,7 +10,12 @@
 .asac-ai-patterns textarea { margin-top: 0.5rem; font-weight: 400; }
 .asac-ai-action-notice { min-height: 1.5em; margin: 1rem 0 0.75rem; padding: 0.75rem 1rem; border-left: 0.25rem solid #2271b1; background: #fff; font-weight: 600; }
 .asac-ai-action-notice:empty { display: none; }
-.asac-ai-patterns .spinner { float: none; vertical-align: middle; margin: 0 0.5rem; }
+.asac-ai-patterns .asac-ai-generate { display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; }
+.asac-ai-generate-spinner { display: none; width: 0.875rem; height: 0.875rem; box-sizing: border-box; border: 0.125rem solid rgba(255, 255, 255, 0.45); border-top-color: #fff; border-radius: 50%; }
+.asac-ai-patterns .button.button-primary.asac-ai-generate.is-generating:disabled { background: var(--asac-ai-button-background, #2271b1) !important; border-color: var(--asac-ai-button-border, #2271b1) !important; color: #fff !important; opacity: 1 !important; box-shadow: none; text-shadow: none; cursor: progress; }
+.asac-ai-generate.is-generating .asac-ai-generate-spinner { display: inline-block; animation: asac-ai-spin 0.8s linear infinite; }
+@keyframes asac-ai-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .asac-ai-generate.is-generating .asac-ai-generate-spinner { animation: none; border-right-color: transparent; } }
 .asac-ai-connector-info { margin: 0.5rem 0 1rem; }
 .asac-ai-diagnostics { margin: 0.75rem 0 1.5rem; padding: 0.75rem; border: 0.0625rem solid #c3c4c7; background: #fff; }
 .asac-ai-diagnostics summary { cursor: pointer; font-weight: 600; }

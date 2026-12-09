@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.11 - 2026-12-09
+
+- Kept the Generate button high contrast during processing and aligned its progress indicator with the label.
+- Moved provider status and the Connectors link into AI connector diagnostics.
+- Renamed the actions Generate Block Markup and Copy Block Markup.
+
 ## 0.4.10 - 2026-12-09
 
 - Reduced Atomic Pattern to one clipboard mockup and moved the three viewport targets under Complex Pattern's Under development heading.
