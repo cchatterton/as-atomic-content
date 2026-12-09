@@ -2,6 +2,10 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.20 - 2026-12-09
+
+- Moved optional guidance and all three Atomic Pattern output modes into a collapsed Prompt customisation accordion.
+
 ## 0.4.19 - 2026-12-09
 
 - Added three Atomic Pattern modes: nearest with no custom CSS, nearest with variable-based custom CSS, and pixel-perfect to the pasted mockup.

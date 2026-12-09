@@ -145,6 +145,10 @@
 		styleModeChoices.appendChild( label );
 	} );
 	styleModePicker.append( styleModeHelp, styleModeChoices );
+	const promptCustomisation = el( 'details', 'asac-ai-prompt-customisation' );
+	const promptCustomisationContent = el( 'div', 'asac-ai-prompt-customisation-content' );
+	promptCustomisationContent.append( descriptionLabel, styleModePicker );
+	promptCustomisation.append( el( 'summary', '', 'Prompt customisation' ), promptCustomisationContent );
 	const imageGrid = el( 'div', 'asac-ai-image-grid asac-ai-atomic-image-grid' );
 	const complexImageGrid = el( 'div', 'asac-ai-image-grid' );
 	const imageCards = {};
@@ -372,7 +376,7 @@
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
-	workflow.append( imageGrid, descriptionLabel, styleModePicker, sourceSection, diagnostics, actionNotice, generate, result );
+	workflow.append( imageGrid, promptCustomisation, sourceSection, diagnostics, actionNotice, generate, result );
 	root.append( chooser, cardNotice, complexPanel, workflow );
 	api( 'sources' ).then( ( data ) => {
 		sources = data.sources || [];

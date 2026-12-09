@@ -8,6 +8,11 @@
 .asac-ai-coming-soon { padding: 1rem; border-left: 0.25rem solid #2271b1; background: #fff; font-weight: 600; }
 .asac-ai-patterns label { display: block; font-weight: 600; margin: 1.5rem 0; }
 .asac-ai-patterns textarea { margin-top: 0.5rem; font-weight: 400; }
+.asac-ai-prompt-customisation { margin: 1.5rem 0; padding: 1rem; border: 0.0625rem solid #c3c4c7; background: #fff; }
+.asac-ai-prompt-customisation summary { cursor: pointer; font-weight: 600; }
+.asac-ai-prompt-customisation-content { padding-top: 0.5rem; }
+.asac-ai-prompt-customisation-content > label { margin-top: 0.75rem; }
+.asac-ai-prompt-customisation-content .asac-ai-style-mode { margin-bottom: 0; }
 .asac-ai-style-mode { margin: 1.5rem 0; padding: 0; border: 0; }
 .asac-ai-style-mode legend { font-size: 1rem; font-weight: 600; }
 .asac-ai-style-mode > .description { margin: 0.4rem 0 0.875rem; }
