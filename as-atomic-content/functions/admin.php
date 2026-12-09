@@ -63,6 +63,15 @@ function asac_register_admin_menu() {
 		'asac_render_ai_patterns_page'
 	);
 
+	add_submenu_page(
+		$parent,
+		__( 'AI Settings', 'as-atomic-content' ),
+		__( 'AI Settings', 'as-atomic-content' ),
+		'edit_theme_options',
+		'as-atomic-content-ai-settings',
+		'asac_render_ai_settings_page'
+	);
+
 	$GLOBALS['asac_help_hook'] = add_submenu_page(
 		$parent,
 		__( 'Help', 'as-atomic-content' ),

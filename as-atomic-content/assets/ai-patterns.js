@@ -9,6 +9,7 @@
 	let sources = [];
 	let generated = '';
 	let startedGeneration = false;
+	let imageTextSupport = null;
 	const el = ( tag, className, text ) => {
 		const node = document.createElement( tag );
 		if ( className ) node.className = className;
@@ -80,6 +81,7 @@
 	diagnosticsRefresh.type = diagnosticsCopy.type = 'button';
 	diagnostics.append( diagnosticsSummary, connectorInfo, diagnosticsHint, diagnosticsRefresh, diagnosticsCopy, diagnosticsCode );
 	const showDiagnostics = ( connector ) => {
+		imageTextSupport = connector?.imageTextSupport ?? null;
 		diagnosticsCode.value = JSON.stringify( connector || {}, null, 2 );
 		connectorInfo.replaceChildren();
 		if ( ! connector?.clientAvailable ) {
@@ -87,13 +89,13 @@
 		} else if ( ! connector.aiEnabled ) {
 			connectorInfo.textContent = 'WordPress AI is disabled on this site. You can still try Generate for a precise error.';
 		} else if ( connector.configured?.length ) {
-			connectorInfo.textContent = 'WordPress reports configured AI provider(s): ' + connector.configured.join( ', ' ) + '. Image support will be checked when you generate.';
+			connectorInfo.textContent = 'WordPress reports configured AI provider(s): ' + connector.configured.join( ', ' ) + '.';
 		} else if ( connector.registered?.length ) {
 			connectorInfo.textContent = 'WordPress sees AI provider(s) ' + connector.registered.join( ', ' ) + ', but cannot confirm their configuration. You can still try Generate.';
 		} else {
 			connectorInfo.textContent = 'WordPress reports no registered AI providers. You can still try Generate.';
 		}
-		if ( connector?.analysisModel && connector?.generationModel ) connectorInfo.append( ' Models: ' + connector.analysisModel + ' for mockup analysis; ' + connector.generationModel + ' for block markup.' );
+		if ( connector?.configured?.length && imageTextSupport === false ) connectorInfo.append( ' None currently advertises pasted-image input. Markup generation can still use written guidance.' );
 		if ( config.canManage ) connectorInfo.append( ' ', connectorLink );
 	};
 	diagnosticsRefresh.addEventListener( 'click', async () => {
@@ -294,7 +296,7 @@
 
 	generate.addEventListener( 'click', async () => {
 		startedGeneration = true;
-		const selectedImages = images.atomic ? [ [ 'atomic', images.atomic ] ] : [];
+		const selectedImages = images.atomic && imageTextSupport !== false ? [ [ 'atomic', images.atomic ] ] : [];
 		const imageCount = selectedImages.length;
 		const buttonStyle = window.getComputedStyle( generate );
 		generate.style.setProperty( '--asac-ai-button-background', buttonStyle.backgroundColor );
@@ -303,7 +305,7 @@
 		generate.classList.add( 'is-generating' );
 		generate.setAttribute( 'aria-busy', 'true' );
 		generateLabel.textContent = 'Generating…';
-		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : 'Sending the description to the AI connector. Keep this page open.' );
+		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : ( images.atomic && imageTextSupport === false ? 'The connected provider cannot read pasted images. Generating from written guidance only; the mockup will not be used.' : 'Sending the description to the AI connector. Keep this page open.' ) );
 		result.hidden = true;
 		const started = Date.now();
 		let stage = 'Preparing mockups';
@@ -354,6 +356,7 @@
 			generated = blockMarkupFromResponse( response );
 			code.value = generated;
 			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying.' : 'The WordPress markup is ready to copy. Expand Full AI response for the complete answer.';
+			if ( images.atomic && imageTextSupport === false ) explanation.prepend( 'The pasted mockup was not read because the connected provider does not advertise image input. ' );
 			result.hidden = false;
 			fullResponse.open = false;
 			setStatus( 'AI response received. Review and copy the markup below.' );

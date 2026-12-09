@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.20
+Stable tag: 0.4.21
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Manage ACF cards and rows alongside native WordPress patterns in one Atoms menu.
 
 AS Atomic Content provides ACF-backed Cards and Rows and links to WordPress-native Patterns. Atoms > Help offers file-backed guides with dynamic topics and section navigation. It ships ACF Local JSON for the existing Card Markup field group and post type definitions. The card and row post type slugs, original ACF keys, and card_markup field key are retained for compatibility with existing content.
 
-Atoms > AI Generate uses WordPress 7's AI Client and configured OpenAI connector, with gpt-6.1-sol for mockup analysis and gpt-6.2-astra for block generation. It uses relevant rules from AS Local CSS's active frontend bundle and TN Pallet's editor palette. Choose Atomic Pattern to paste one temporary mockup. The collapsed Prompt customisation section contains optional written guidance and output modes. Its default mode finds the nearest match using existing classes and class-based presets without custom CSS; other modes allow variable-based Additional CSS or a pixel-perfect match to the pasted image. Card and Complex Pattern are under development; Complex Pattern shows three future viewport mockup targets. The full AI response is collapsed below the copyable Gutenberg markup. Images are not stored in Media Library. Optional CSS sources can be added by an administrator.
+Atoms > AI Generate uses WordPress 7's AI Client and any compatible configured connector. Atoms > AI Settings can choose a provider for mockup analysis and block generation, or leave each on automatic selection. A connector must advertise image input to analyse pasted mockups; text-only connectors can still generate markup from written guidance. It uses relevant rules from AS Local CSS's active frontend bundle and TN Pallet's editor palette. Choose Atomic Pattern to paste one temporary mockup. The collapsed Prompt customisation section contains optional written guidance and output modes. Its default mode finds the nearest match using existing classes and class-based presets without custom CSS; other modes allow variable-based Additional CSS or a pixel-perfect match to the pasted image. Card and Complex Pattern are under development; Complex Pattern shows three future viewport mockup targets. The full AI response is collapsed below the copyable Gutenberg markup. Images are not stored in Media Library. Optional CSS sources can be added by an administrator.
 
 Each Card editor has a Where this Card is used meta box. Its on-demand scan lists editable content containing AlphaBlock and AlphaCard references to the Card, with links to the containing post, Row, or Pattern. Direct PHP calls and downstream placements of shared Rows or synced Patterns are not enumerated.
 Completed scan results and the last scanned date and time are saved on the Card and reloaded when the editor opens. An interrupted scan does not replace the previous results.
@@ -23,10 +23,15 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 
 1. Install and activate Advanced Custom Fields 6.1 or later.
 2. Upload and activate AS Atomic Content.
-3. Use Atoms > Cards, Rows, Patterns, AI Generate, or Help in WordPress admin. Patterns opens the native Site Editor; Help explains the component workflow.
+3. Use Atoms > Cards, Rows, Patterns, AI Generate, AI Settings, or Help in WordPress admin. Patterns opens the native Site Editor; Help explains the component workflow.
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.4.21 =
+* Let the WordPress AI Client select any compatible configured provider rather than requiring OpenAI models.
+* Add AI Settings for automatic or explicit provider choice for mockup analysis and block markup.
+* Explain when a pasted mockup cannot be read by the currently configured connector.
 
 = 0.4.20 =
 * Put optional guidance and the three output modes inside a collapsed Prompt customisation accordion.

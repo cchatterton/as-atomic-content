@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.21 - 2026-12-09
+
+- Removed the OpenAI-only Sol/Astra requirement and let WordPress select a compatible configured provider for each generation step.
+- Added AI Settings under Atoms to choose providers for mockup analysis and markup generation, with automatic selection as the default.
+- Surface when a provider cannot read a pasted image while allowing text-guided markup generation.
+
 ## 0.4.20 - 2026-12-09
 
 - Moved optional guidance and all three Atomic Pattern output modes into a collapsed Prompt customisation accordion.
