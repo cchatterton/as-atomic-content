@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.14 - 2026-12-09
+
+- Removed example-specific class preferences so mockup content drives the CSS rule selection.
+- Sent the full site class inventory while retaining the compact CSS rule excerpt.
+
 ## 0.4.13 - 2026-12-09
 
 - Used `gpt-6.1-sol` for mockup analysis and `gpt-6.2-astra` for block generation.
