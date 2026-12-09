@@ -2,6 +2,11 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.16 - 2026-12-09
+
+- Directed Astra to omit all inline HTML style attributes from generated block markup.
+- Kept class-based native presets and existing site classes, with custom values in per-block `style.css` and the matching `has-custom-css` class.
+
 ## 0.4.15 - 2026-12-09
 
 - Included existing visual-effect rules, including pseudo-element effects, in the compact Astra context.
