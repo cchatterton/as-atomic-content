@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.29 - 2026-12-09
+
+- Kept AI-generated atomic patterns focused on editable layout and styles, using native Image placeholders for icons and illustrations without supplied assets rather than invented embedded SVGs.
+- Improved mockup analysis of asymmetric corners and directed no-custom-CSS output to mention visible features that available classes cannot reproduce.
+- Allowed editable placeholder copy when mockup text is unclear.
+
 ## 0.4.28 - 2026-12-09
 
 - Told AI Generate whether the site exposes the Buttons Block spacing control, so a hidden `blockGap` attribute is not treated as an editable setting.
