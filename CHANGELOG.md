@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.22 - 2026-12-09
+
+- Restored Sol and Astra as preferred OpenAI models while keeping automatic fallback to other compatible connectors.
+- Always analyse a pasted mockup; a failed capability probe no longer silently drops the image and generates less accurate markup.
+- Added credential-free last-generation stage diagnostics and a clearer message for opaque HTTP 502 responses.
+
 ## 0.4.21 - 2026-12-09
 
 - Removed the OpenAI-only Sol/Astra requirement and let WordPress select a compatible configured provider for each generation step.

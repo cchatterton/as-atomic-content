@@ -23,7 +23,10 @@
 			credentials: 'same-origin'
 		} );
 		const data = await response.json().catch( () => ( {} ) );
-		if ( ! response.ok ) throw new Error( data.message || 'The request failed (HTTP ' + response.status + ').' );
+		if ( ! response.ok ) {
+			const message = data.message || ( response.status === 502 ? 'The server returned HTTP 502 before WordPress supplied an AI error.' : 'The request failed (HTTP ' + response.status + ').' );
+			throw new Error( message );
+		}
 		return data;
 	};
 
@@ -95,7 +98,7 @@
 		} else {
 			connectorInfo.textContent = 'WordPress reports no registered AI providers. You can still try Generate.';
 		}
-		if ( connector?.configured?.length && imageTextSupport === false ) connectorInfo.append( ' None currently advertises pasted-image input. Markup generation can still use written guidance.' );
+		if ( connector?.configured?.length && imageTextSupport === false ) connectorInfo.append( ' The capability check did not find pasted-image input; Generate will still try the mockup and report any connector error.' );
 		if ( config.canManage ) connectorInfo.append( ' ', connectorLink );
 	};
 	diagnosticsRefresh.addEventListener( 'click', async () => {
@@ -296,7 +299,7 @@
 
 	generate.addEventListener( 'click', async () => {
 		startedGeneration = true;
-		const selectedImages = images.atomic && imageTextSupport !== false ? [ [ 'atomic', images.atomic ] ] : [];
+		const selectedImages = images.atomic ? [ [ 'atomic', images.atomic ] ] : [];
 		const imageCount = selectedImages.length;
 		const buttonStyle = window.getComputedStyle( generate );
 		generate.style.setProperty( '--asac-ai-button-background', buttonStyle.backgroundColor );
@@ -305,7 +308,7 @@
 		generate.classList.add( 'is-generating' );
 		generate.setAttribute( 'aria-busy', 'true' );
 		generateLabel.textContent = 'Generating…';
-		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : ( images.atomic && imageTextSupport === false ? 'The connected provider cannot read pasted images. Generating from written guidance only; the mockup will not be used.' : 'Sending the description to the AI connector. Keep this page open.' ) );
+		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : 'Sending the description to the AI connector. Keep this page open.' );
 		result.hidden = true;
 		const started = Date.now();
 		let stage = 'Preparing mockups';
@@ -356,12 +359,18 @@
 			generated = blockMarkupFromResponse( response );
 			code.value = generated;
 			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying.' : 'The WordPress markup is ready to copy. Expand Full AI response for the complete answer.';
-			if ( images.atomic && imageTextSupport === false ) explanation.prepend( 'The pasted mockup was not read because the connected provider does not advertise image input. ' );
 			result.hidden = false;
 			fullResponse.open = false;
 			setStatus( 'AI response received. Review and copy the markup below.' );
 		} catch ( error ) {
-			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
+			let detail = '';
+			try {
+				const diagnosticsData = await api( 'sources' );
+				showDiagnostics( diagnosticsData.connector );
+				const trace = diagnosticsData.connector?.lastGeneration;
+				if ( trace?.stage ) detail = ' Last server stage: ' + trace.stage + ( trace.promptBytes ? ' (' + trace.promptBytes + ' prompt bytes)' : '' ) + '. See AI connector diagnostics.';
+			} catch { /* Preserve the original failure message when diagnostics are unavailable. */ }
+			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ' after ' + Math.round( ( Date.now() - started ) / 1000 ) + ' seconds: ' + error.message + detail );
 		} finally {
 			window.clearInterval( progress );
 			generate.disabled = false;
