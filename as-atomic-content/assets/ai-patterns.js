@@ -8,6 +8,7 @@
 	const analysisCache = {};
 	let sources = [];
 	let generated = '';
+	let startedGeneration = false;
 	const el = ( tag, className, text ) => {
 		const node = document.createElement( tag );
 		if ( className ) node.className = className;
@@ -123,8 +124,8 @@
 			}
 			event.preventDefault();
 			const file = item.getAsFile();
-			if ( ! file || file.size > 6 * 1024 * 1024 || ! [ 'image/png', 'image/jpeg', 'image/webp' ].includes( file.type ) ) {
-				setStatus( 'Use a PNG, JPEG or WebP image no larger than 6 MB.' );
+			if ( ! file || ! [ 'image/png', 'image/jpeg', 'image/webp' ].includes( file.type ) ) {
+				setStatus( 'Paste a PNG, JPEG or WebP image.' );
 				return;
 			}
 			images[ viewport ] = file;
@@ -204,6 +205,9 @@
 	const code = el( 'textarea', 'large-text code' );
 	code.readOnly = true;
 	code.rows = 14;
+	const rawResponse = el( 'textarea', 'large-text code' );
+	rawResponse.readOnly = true;
+	rawResponse.rows = 14;
 	const previews = el( 'div', 'asac-ai-previews' );
 	const explanation = el( 'p', 'description' );
 	const copy = el( 'button', 'button button-primary', 'Copy blocks' );
@@ -218,26 +222,11 @@
 	editLink.hidden = true;
 	result.hidden = true;
 	save.hidden = saveTitle.hidden = ! config.canManage;
-	result.append( el( 'h2', '', 'Generated native blocks' ), explanation, previews, code, copy, saveTitle, save, editLink );
-
-	const serializePlan = ( plan ) => {
-		if ( typeof wp === 'undefined' || ! wp.blocks ) throw new Error( 'WordPress block editor could not load.' );
-		if ( wp.blockLibrary?.registerCoreBlocks && ! wp.blocks.getBlockType( 'core/group' ) ) wp.blockLibrary.registerCoreBlocks();
-		const build = ( item ) => {
-			if ( ! wp.blocks.getBlockType( item.name ) ) throw new Error( 'Unsupported block: ' + item.name );
-			return wp.blocks.createBlock( item.name, item.attributes || {}, ( item.innerBlocks || [] ).map( build ) );
-		};
-		const blocks = plan.map( build );
-		const markup = wp.blocks.serialize( blocks );
-		const parsed = wp.blocks.parse( markup );
-		const check = ( item ) => {
-			const [ isValid ] = wp.blocks.validateBlock( item );
-			if ( ! isValid || item.isValid === false ) throw new Error( 'WordPress rejected a generated block: ' + item.name );
-			( item.innerBlocks || [] ).forEach( check );
-		};
-		parsed.forEach( check );
-		if ( parsed.length !== blocks.length ) throw new Error( 'WordPress could not restore the generated section.' );
-		return markup;
+	result.append( el( 'h2', '', 'AI-generated block markup' ), explanation, previews, code, copy, el( 'h3', '', 'Full AI response' ), rawResponse, saveTitle, save, editLink );
+	const blockMarkupFromResponse = ( response ) => {
+		const fenced = Array.from( response.matchAll( /```[^\n]*\n([\s\S]*?)```/g ) );
+		const blockFence = fenced.find( ( match ) => match[ 1 ].includes( '<!-- wp:' ) );
+		return blockFence ? blockFence[ 1 ].trim() : response.trim();
 	};
 
 	const showPreviews = ( markup, styles ) => {
@@ -257,17 +246,14 @@
 		} );
 	};
 	generate.addEventListener( 'click', async () => {
+		startedGeneration = true;
 		const selectedImages = Object.entries( images ).filter( ( [ , file ] ) => Boolean( file ) );
 		const imageCount = selectedImages.length;
-		if ( description.value.trim().length < 10 || ! imageCount ) {
-			setStatus( 'Add a description of at least 10 characters and paste at least one mockup. Pasted images are cleared when you refresh the page.' );
-			return;
-		}
 		generate.disabled = true;
 		generate.textContent = 'Generating…';
 		spinner.hidden = false;
 		spinner.classList.add( 'is-active' );
-		setStatus( 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' );
+		setStatus( imageCount ? 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' : 'Sending the description to the AI connector. Keep this page open.' );
 		result.hidden = true;
 		const started = Date.now();
 		let stage = 'Preparing mockups';
@@ -289,8 +275,10 @@
 		};
 		try {
 			let analysedCount = 0;
-			stage = 'Analysing ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' );
-			setStatus( stage + '…' );
+			if ( imageCount ) {
+				stage = 'Analysing ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' );
+				setStatus( stage + '…' );
+			}
 			const analyses = await Promise.all( selectedImages.map( async ( [ viewport, file ] ) => {
 				if ( ! analysisCache[ viewport ] || analysisCache[ viewport ].file !== file ) {
 					const imageBody = new FormData();
@@ -311,13 +299,15 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify( { description: description.value.trim(), analyses } )
 			} );
-			generated = serializePlan( data.blocks );
+			const response = typeof data.markup === 'string' ? data.markup : '';
+			rawResponse.value = response;
+			generated = blockMarkupFromResponse( response );
 			code.value = generated;
-			explanation.textContent = data.explanation || 'WordPress accepted every generated block.';
+			explanation.textContent = generated === response.trim() ? 'Review the AI response before copying or saving.' : 'The WordPress markup is ready to copy. The full AI response, including any CSS fallback, appears below.';
 			showPreviews( generated, data.styles );
 			result.hidden = false;
 			editLink.hidden = true;
-			setStatus( 'Pattern generated and validated. Review the three previews below before copying or saving.' );
+			setStatus( 'AI response received. Review the markup and previews below.' );
 		} catch ( error ) {
 			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
 		} finally {
@@ -331,23 +321,20 @@
 	copy.addEventListener( 'click', async () => {
 		try {
 			await navigator.clipboard.writeText( generated );
-			setStatus( 'Native block markup copied.' );
+			setStatus( 'AI block markup copied.' );
 		} catch {
 			code.select();
 			setStatus( 'Select the markup and copy it with your keyboard.' );
 		}
 	} );
 	save.addEventListener( 'click', async () => {
-		if ( ! generated || ! saveTitle.value.trim() ) {
-			setStatus( 'Enter a pattern title first.' );
-			return;
-		}
 		save.disabled = true;
 		try {
+			const title = saveTitle.value.trim() || 'AI Pattern ' + new Date().toLocaleString();
 			const data = await api( 'save', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify( { title: saveTitle.value.trim(), content: generated } )
+				body: JSON.stringify( { title, content: generated } )
 			} );
 			editLink.href = data.editUrl;
 			editLink.hidden = false;
@@ -361,8 +348,8 @@
 		sources = data.sources || [];
 		renderSources();
 		showDiagnostics( data.connector );
-		if ( ! data.localCssAvailable && ! generate.disabled ) {
+		if ( ! data.localCssAvailable && ! startedGeneration ) {
 			setStatus( 'AS Local CSS has no frontend bundle yet. Generation can use native block settings and any other CSS sources.' );
 		}
-	} ).catch( ( error ) => { setStatus( error.message ); } );
+	} ).catch( ( error ) => { if ( ! startedGeneration ) setStatus( error.message ); } );
 } )();

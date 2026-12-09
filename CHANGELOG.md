@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.7 - 2026-12-09
+
+- Removed plugin-specific generation gates for minimum description length, required images, allowed block types, allowed attributes, and block serialization.
+- Matched the working prompt runner's fenced block markup, optional CSS fallback and brief setup response; displayed the full answer while separating markup for Copy and preview.
+- Kept pasted mockups in the AI request path and made draft Pattern saving available without a plugin content-shape check.
+
 ## 0.4.6 - 2026-12-09
 
 - Stopped rejecting AI output solely because a class or colour is absent from the two built-in design references.
