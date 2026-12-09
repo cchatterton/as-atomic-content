@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.0 - 2026-12-09
+
+- Added Atoms > AI Pattern Gen for a description and up to three temporary clipboard mockups for mobile, tablet, and desktop.
+- Integrated the WordPress AI Client, AS Local CSS's live frontend bundle, TN Pallet's editor palette, and optional additional CSS references.
+- Generated native blocks with WordPress's own serializer and validity check before preview, copy, or draft unsynced Pattern creation.
+
 ## 0.3.6 - 2026-12-05
 
 - Saved each completed Card usage scan and its timestamp on the Card, and restored saved results when reopening its editor.

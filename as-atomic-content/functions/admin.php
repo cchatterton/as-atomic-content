@@ -54,6 +54,15 @@ function asac_register_admin_menu() {
 		'site-editor.php?p=%2Fpattern&postType=wp_block'
 	);
 
+	$GLOBALS['asac_ai_patterns_hook'] = add_submenu_page(
+		$parent,
+		__( 'AI Pattern Gen', 'as-atomic-content' ),
+		__( 'AI Pattern Gen', 'as-atomic-content' ),
+		'edit_posts',
+		'as-atomic-content-ai-patterns',
+		'asac_render_ai_patterns_page'
+	);
+
 	$GLOBALS['asac_help_hook'] = add_submenu_page(
 		$parent,
 		__( 'Help', 'as-atomic-content' ),
