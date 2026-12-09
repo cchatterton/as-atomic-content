@@ -2,6 +2,12 @@
 
 All notable changes to AS Atomic Content are recorded here.
 
+## 0.4.5 - 2026-12-09
+
+- Analysed one to three pasted mockups in parallel, then generated blocks in a separate native AI request so the form shows which stage is running or failed.
+- Set an 85-second outbound timeout for each native AI request and a three-minute overall browser limit.
+- Reduced CSS sent to the model while retaining full active CSS for class validation and previews; cached optional CSS references briefly.
+
 ## 0.4.4 - 2026-12-09
 
 - Put generation progress and errors beside the Generate button, with a spinner, elapsed-time updates, and a three-minute timeout.

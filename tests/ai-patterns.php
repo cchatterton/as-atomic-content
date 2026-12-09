@@ -41,4 +41,13 @@ $unknown_block = $plan;
 $unknown_block[0]['innerBlocks'][0]['name'] = 'core/html';
 asac_ai_test( is_wp_error( asac_ai_check_block_plan( $unknown_block, $palette, $classes ) ), 'Custom HTML block was accepted.' );
 
+$css_context = asac_ai_css_for_prompt( '.site-default{color:red}' . str_repeat( 'x', 2000 ) . '.font-lg{font-size:2rem}', 200 );
+asac_ai_test( false !== strpos( $css_context, '.site-default' ) && false !== strpos( $css_context, '.font-lg' ), 'CSS context lost defaults or utility rules.' );
+
+$request = new WP_REST_Request( 'POST', '/asac/v1/ai-patterns/generate' );
+$request->set_param( 'description', 'Build a responsive support section.' );
+$request->set_param( 'analyses', array() );
+$response = asac_ai_generate( $request );
+asac_ai_test( is_wp_error( $response ) && 'asac_analysis' === $response->get_error_code(), 'Generate accepted missing mockup analyses.' );
+
 echo "AI Pattern Gen plan checks passed.\n";

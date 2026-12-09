@@ -1,7 +1,7 @@
 === AS Atomic Content ===
 Tags: acf, custom-post-types, content
 Requires at least: 6.3
-Stable tag: 0.4.4
+Stable tag: 0.4.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,6 +27,10 @@ Advanced Custom Fields 6.1 or later is required for Cards, Rows, and the one-tim
 4. On sites with existing ACF definitions, review ACF's JSON sync screen before making further changes to those definitions.
 
 == Changelog ==
+
+= 0.4.5 =
+* Analyse pasted mockups in parallel, then generate blocks in a separate native AI request with a three-minute overall limit and step-by-step progress.
+* Set explicit AI request timeouts, shorten CSS sent to the model, and cache optional CSS references while retaining full CSS for validation and previews.
 
 = 0.4.4 =
 * Added immediate in-place generation feedback, a spinner, elapsed-time updates, and a clear timeout or error message beside Generate.

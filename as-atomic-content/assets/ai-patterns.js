@@ -5,6 +5,7 @@
 	if ( ! config || ! root ) return;
 
 	const images = { mobile: null, tablet: null, desktop: null };
+	const analysisCache = {};
 	let sources = [];
 	let generated = '';
 	const el = ( tag, className, text ) => {
@@ -256,7 +257,8 @@
 		} );
 	};
 	generate.addEventListener( 'click', async () => {
-		const imageCount = Object.values( images ).filter( Boolean ).length;
+		const selectedImages = Object.entries( images ).filter( ( [ , file ] ) => Boolean( file ) );
+		const imageCount = selectedImages.length;
 		if ( description.value.trim().length < 10 || ! imageCount ) {
 			setStatus( 'Add a description of at least 10 characters and paste at least one mockup. Pasted images are cleared when you refresh the page.' );
 			return;
@@ -265,20 +267,50 @@
 		generate.textContent = 'Generating…';
 		spinner.hidden = false;
 		spinner.classList.add( 'is-active' );
-		setStatus( 'Sending ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + ' to the AI connector. Keep this page open; the result will appear below.' );
+		setStatus( 'Starting analysis of ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' ) + '. Keep this page open; each step will update here.' );
 		result.hidden = true;
-		const body = new FormData();
-		body.append( 'description', description.value.trim() );
-		Object.entries( images ).forEach( ( [ viewport, file ] ) => { if ( file ) body.append( viewport, file, viewport + '.png' ); } );
-		const controller = new AbortController();
 		const started = Date.now();
+		let stage = 'Preparing mockups';
 		const progress = window.setInterval( () => {
 			const seconds = Math.floor( ( Date.now() - started ) / 1000 );
-			setStatus( 'AI connector is still working… ' + seconds + ' seconds elapsed. Keep this page open; the result will appear below.' );
+			setStatus( stage + '… ' + seconds + ' seconds elapsed. Keep this page open; the result will appear below.' );
 		}, 5000 );
-		const timeout = window.setTimeout( () => controller.abort(), 180000 );
+		const requestStage = async ( path, options ) => {
+			const controller = new AbortController();
+			const remaining = 180000 - ( Date.now() - started );
+			if ( remaining <= 0 ) throw new Error( 'Generation exceeded three minutes.' );
+			const timeout = window.setTimeout( () => controller.abort(), Math.min( 90000, remaining ) );
+			try {
+				return await api( path, { ...options, signal: controller.signal } );
+			} catch ( error ) {
+				if ( error.name === 'AbortError' ) throw new Error( 'The AI did not finish this step within the three-minute generation window. Try a smaller mockup or retry.' );
+				throw error;
+			} finally { window.clearTimeout( timeout ); }
+		};
 		try {
-			const data = await api( 'generate', { method: 'POST', body, signal: controller.signal } );
+			let analysedCount = 0;
+			stage = 'Analysing ' + imageCount + ' mockup' + ( imageCount === 1 ? '' : 's' );
+			setStatus( stage + '…' );
+			const analyses = await Promise.all( selectedImages.map( async ( [ viewport, file ] ) => {
+				if ( ! analysisCache[ viewport ] || analysisCache[ viewport ].file !== file ) {
+					const imageBody = new FormData();
+					imageBody.append( 'viewport', viewport );
+					imageBody.append( 'mockup', file, viewport + '.png' );
+					const analysis = await requestStage( 'analyze', { method: 'POST', body: imageBody } );
+					analysisCache[ viewport ] = { file, analysis: analysis.analysis };
+				}
+				analysedCount++;
+				stage = 'Analysed ' + analysedCount + ' of ' + imageCount + ' mockups';
+				setStatus( stage + '…' );
+				return { viewport, analysis: analysisCache[ viewport ].analysis };
+			} ) );
+			stage = 'Building native blocks from ' + imageCount + ' analysed mockup' + ( imageCount === 1 ? '' : 's' );
+			setStatus( stage + '…' );
+			const data = await requestStage( 'generate', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify( { description: description.value.trim(), analyses } )
+			} );
 			generated = serializePlan( data.blocks );
 			code.value = generated;
 			explanation.textContent = data.explanation || 'WordPress accepted every generated block.';
@@ -287,10 +319,9 @@
 			editLink.hidden = true;
 			setStatus( 'Pattern generated and validated. Review the three previews below before copying or saving.' );
 		} catch ( error ) {
-			setStatus( error.name === 'AbortError' ? 'The AI request took longer than three minutes. Try one smaller mockup, then retry.' : 'Generation stopped: ' + error.message );
+			setStatus( 'Generation stopped during ' + stage.toLowerCase() + ': ' + error.message );
 		} finally {
 			window.clearInterval( progress );
-			window.clearTimeout( timeout );
 			generate.disabled = false;
 			generate.textContent = 'Generate pattern';
 			spinner.classList.remove( 'is-active' );
